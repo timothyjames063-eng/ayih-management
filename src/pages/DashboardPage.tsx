@@ -87,7 +87,7 @@ export function DashboardPage({
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white px-6 py-5">
         <div>
           <p className="text-xs font-medium text-slate-500">{dashboardSubtitle}</p>
-          <h2 className="mt-1 font-display text-xl font-bold text-[#0B2545]">
+          <h2 className="mt-1 font-display text-xl font-bold text-[#2B1B6F]">
             Bonjour, {user.fullName}
           </h2>
           <p className="mt-0.5 text-xs text-slate-600">
@@ -101,7 +101,7 @@ export function DashboardPage({
               <ArrowRight className="h-3.5 w-3.5" />
             </Button>
           )}
-          {canAccessModule(user, 'hr_recruitment') && (
+          {!user.isMasterAdmin && canAccessModule(user, 'hr_recruitment') && (
             <Button size="sm" variant="secondary" onClick={() => onNavigate('hr_recruitment')}>
               Recrutement
             </Button>
@@ -146,7 +146,7 @@ export function DashboardPage({
 
           <div className="grid gap-6 lg:grid-cols-12">
             <div className="lg:col-span-5 rounded-xl border border-slate-200 bg-white p-5">
-              <h3 className="font-display text-sm font-bold text-[#0B2545] mb-4">
+              <h3 className="font-display text-sm font-bold text-[#2B1B6F] mb-4">
                 Répartition par département
               </h3>
               <div className="divide-y divide-slate-100">
@@ -160,7 +160,7 @@ export function DashboardPage({
                       <div className="text-[11px] text-slate-500">{d.code}</div>
                     </div>
                     <div className="text-right tabular-nums">
-                      <div className="font-semibold text-[#0B2545]">{d.usersCount} compte(s)</div>
+                      <div className="font-semibold text-[#2B1B6F]">{d.usersCount} compte(s)</div>
                       <div className="text-[11px] text-slate-500">{d.membersCount} membre(s)</div>
                     </div>
                   </div>
@@ -170,13 +170,13 @@ export function DashboardPage({
 
             <div className="lg:col-span-7 rounded-xl border border-slate-200 bg-white p-5">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="font-display text-sm font-bold text-[#0B2545]">
+                <h3 className="font-display text-sm font-bold text-[#2B1B6F]">
                   Activités récentes & alertes sécurité
                 </h3>
                 <button
                   type="button"
                   onClick={() => onNavigate('admin_audit')}
-                  className="text-xs font-semibold text-[#0B2545] hover:underline cursor-pointer"
+                  className="text-xs font-semibold text-[#2B1B6F] hover:underline cursor-pointer"
                 >
                   Voir tout le journal
                 </button>
@@ -250,8 +250,8 @@ export function DashboardPage({
         <section className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <FolderKanban className="h-4 w-4 text-[#0B2545]" />
-              <h3 className="font-display text-sm font-bold text-[#0B2545]">
+              <FolderKanban className="h-4 w-4 text-[#2B1B6F]" />
+              <h3 className="font-display text-sm font-bold text-[#2B1B6F]">
                 Opérations du département {data.department?.name}
               </h3>
             </div>
@@ -274,7 +274,7 @@ export function DashboardPage({
                 <div key={op.id} className="flex items-center justify-between py-2.5 text-xs">
                   <div>
                     <div className="font-semibold text-slate-900">
-                      <span className="font-mono-num text-[#0B2545] mr-2">{op.reference}</span>
+                      <span className="font-mono-num text-[#2B1B6F] mr-2">{op.reference}</span>
                       {op.title}
                     </div>
                     <div className="text-slate-500">
@@ -298,7 +298,7 @@ export function DashboardPage({
         </section>
       )}
 
-      {data.hrStats.expiringContracts > 0 && canAccessModule(user, 'hr_contracts') && (
+      {!user.isMasterAdmin && data.hrStats.expiringContracts > 0 && canAccessModule(user, 'hr_contracts') && (
         <div className="flex items-center justify-between rounded-xl border border-amber-200 bg-amber-50/70 px-5 py-3.5 text-xs text-amber-900">
           <div className="flex items-center gap-2.5">
             <AlertTriangle className="h-4 w-4 text-amber-700 shrink-0" />
@@ -331,9 +331,9 @@ function KpiCard({
     <div className="rounded-xl border border-slate-200 bg-white p-5">
       <div className="flex items-center justify-between text-xs text-slate-500">
         <span className="font-medium">{label}</span>
-        <Icon className="h-4 w-4 text-[#0B2545]" />
+        <Icon className="h-4 w-4 text-[#2B1B6F]" />
       </div>
-      <div className="mt-2 font-display text-2xl font-bold text-[#0B2545] tabular-nums">
+      <div className="mt-2 font-display text-2xl font-bold text-[#2B1B6F] tabular-nums">
         {value}
       </div>
       <div className="mt-1 text-[11px] text-slate-500">{detail}</div>

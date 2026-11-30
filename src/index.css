@@ -2,10 +2,12 @@
 
 @layer base {
   :root {
-    --ayih-navy: #0B2545;
-    --ayih-navy-light: #133B6D;
-    --ayih-teal: #0F766E;
-    --ayih-canvas: #F8FAFC;
+    --ayih-indigo: #2B1B6F;
+    --ayih-indigo-light: #3D2B8E;
+    --ayih-green: #0F8A4B;
+    --ayih-gold: #D99B00;
+    --ayih-crimson: #D92027;
+    --ayih-canvas: #F8F9FC;
     --ayih-surface: #FFFFFF;
     --ayih-border: #E2E8F0;
     --ayih-ink: #0F172A;

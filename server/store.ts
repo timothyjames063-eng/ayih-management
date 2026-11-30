@@ -70,7 +70,7 @@ function createInitialDatabase(): PlatformDatabase {
       description: 'Gouvernance centrale, sécurité, accès et coordination institutionnelle.',
       headUserId: null,
       isActive: true,
-      modules: [...ADMIN_MODULE_KEYS, ...HR_MODULE_KEYS, 'dept_operations'],
+      modules: [...ADMIN_MODULE_KEYS],
       createdAt: now,
     },
     {
@@ -140,42 +140,10 @@ function createInitialDatabase(): PlatformDatabase {
       id: 'role-master-admin',
       code: 'MASTER_ADMIN',
       name: 'Administrateur Principal',
-      description: 'Contrôle complet de la plateforme, des accès, des départements et de la sécurité.',
+      description: 'Contrôle complet de l’administration, des accès, des départements et de la sécurité.',
       isSystem: true,
-      defaultModules: [
-        ...COMMON_MODULE_KEYS,
-        ...ADMIN_MODULE_KEYS,
-        ...HR_MODULE_KEYS,
-        'dept_finance_budget',
-        'dept_finance_expenses',
-        'dept_finance_reports',
-        'dept_prog_projects',
-        'dept_prog_impact',
-        'dept_prog_reports',
-        'dept_part_partners',
-        'dept_part_conventions',
-        'dept_comm_campaigns',
-        'dept_comm_media',
-        'dept_dig_systems',
-        'dept_dig_roadmap',
-      ],
-      defaultPermissions: fullPermissions([
-        ...COMMON_MODULE_KEYS,
-        ...ADMIN_MODULE_KEYS,
-        ...HR_MODULE_KEYS,
-        'dept_finance_budget',
-        'dept_finance_expenses',
-        'dept_finance_reports',
-        'dept_prog_projects',
-        'dept_prog_impact',
-        'dept_prog_reports',
-        'dept_part_partners',
-        'dept_part_conventions',
-        'dept_comm_campaigns',
-        'dept_comm_media',
-        'dept_dig_systems',
-        'dept_dig_roadmap',
-      ]),
+      defaultModules: [...COMMON_MODULE_KEYS, ...ADMIN_MODULE_KEYS],
+      defaultPermissions: fullPermissions([...COMMON_MODULE_KEYS, ...ADMIN_MODULE_KEYS]),
       createdAt: now,
     },
     {
@@ -267,6 +235,7 @@ function createInitialDatabase(): PlatformDatabase {
     departments,
     roles,
     users: [],
+    candidateAccounts: [],
     files: [],
     members: [
       {
@@ -334,9 +303,11 @@ function createInitialDatabase(): PlatformDatabase {
         footerText:
           'The African Youth Impact Hub (AYIH) · Siège Institutionnel · www.ayih-hub.org · Document officiel',
         contactInfo: 'rh@ayih-hub.org | +221 33 800 00 00 | Dakar, Sénégal',
-        primaryColor: '#0B2545',
+        primaryColor: '#2B1B6F',
         letterheadFileId: null,
         wordTemplateFileId: null,
+        contractType: null,
+        detectedVariables: [],
         bodyTemplate:
           'Dans le cadre du déploiement de ses initiatives panafricaines, The African Youth Impact Hub (AYIH) lance le présent appel à candidatures.',
         createdAt: now,
@@ -345,16 +316,29 @@ function createInitialDatabase(): PlatformDatabase {
         id: 'tpl-contract-official',
         name: 'Modèle Officiel AYIH — Contrat & Engagement',
         category: 'contract',
+        contractType: 'Contrat de travail',
         organizationName: 'The African Youth Impact Hub (AYIH)',
         headerText: 'DIRECTION DES RESSOURCES HUMAINES · ACTE D’ENGAGEMENT INSTITUTIONNEL',
         footerText:
           'The African Youth Impact Hub (AYIH) · Document contractuel confidentiel établi en deux exemplaires originaux.',
         contactInfo: 'rh@ayih-hub.org | +221 33 800 00 00 | Dakar, Sénégal',
-        primaryColor: '#0B2545',
+        primaryColor: '#2B1B6F',
         letterheadFileId: null,
         wordTemplateFileId: null,
+        detectedVariables: [
+          'reference_contrat',
+          'nom_complet',
+          'email',
+          'telephone',
+          'adresse',
+          'fonction',
+          'departement',
+          'type_engagement',
+          'date_debut',
+          'date_fin',
+        ],
         bodyTemplate:
-          'Entre The African Youth Impact Hub (AYIH), ci-après désigné l’Organisation, et le/la collaborateur(trice) désigné(e) ci-dessous, il est convenu ce qui suit.',
+          'Entre The African Youth Impact Hub (AYIH), ci-après désigné l’Organisation, et {{nom_complet}}, exerçant les fonctions de {{fonction}} au sein du département {{departement}}, il est convenu un engagement ({{type_engagement}}) à compter du {{date_debut}}.',
         createdAt: now,
       },
     ],
@@ -620,7 +604,11 @@ export function getDb(): PlatformDatabase {
   }
   try {
     const raw = fs.readFileSync(DB_FILE, 'utf8');
-    cachedDb = JSON.parse(raw) as PlatformDatabase;
+    const parsed = JSON.parse(raw) as PlatformDatabase;
+    if (!Array.isArray(parsed.candidateAccounts)) {
+      parsed.candidateAccounts = [];
+    }
+    cachedDb = parsed;
     return cachedDb;
   } catch {
     const fallback = createInitialDatabase();

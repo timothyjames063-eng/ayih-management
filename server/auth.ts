@@ -10,14 +10,15 @@ const RUNTIME_SESSION_SECRET =
 
 export interface SessionPayload {
   userId: string;
-  scope: 'full' | 'provisional';
+  scope: 'full' | 'provisional' | 'candidate';
   iat: number;
   exp: number;
 }
 
 export interface AuthenticatedRequest extends Request {
   user?: UserAccount;
-  sessionScope?: 'full' | 'provisional';
+  sessionScope?: 'full' | 'provisional' | 'candidate';
+  candidateId?: string;
 }
 
 export function hashPassword(password: string, existingSalt?: string): { hash: string; salt: string } {
@@ -35,7 +36,10 @@ export function verifyPassword(password: string, storedHash: string, storedSalt:
   return crypto.timingSafeEqual(derived, storedBuf);
 }
 
-export function signSessionToken(userId: string, scope: 'full' | 'provisional'): string {
+export function signSessionToken(
+  userId: string,
+  scope: 'full' | 'provisional' | 'candidate'
+): string {
   const now = Math.floor(Date.now() / 1000);
   const ttl = scope === 'provisional' ? 60 * 20 : 60 * 60 * 12;
   const payload: SessionPayload = {
@@ -104,7 +108,7 @@ export function requireAuth(allowProvisional = false) {
       return;
     }
     const payload = verifySessionToken(token);
-    if (!payload) {
+    if (!payload || payload.scope === 'candidate') {
       res.status(401).json({ error: 'Session expirée ou invalide.' });
       return;
     }
@@ -123,6 +127,31 @@ export function requireAuth(allowProvisional = false) {
     }
     req.user = user;
     req.sessionScope = payload.scope;
+    next();
+  };
+}
+
+export function requireCandidateAuth() {
+  return (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+    const authHeader = req.headers.authorization;
+    const token = authHeader?.startsWith('Bearer ') ? authHeader.slice(7).trim() : null;
+    if (!token) {
+      res.status(401).json({ error: 'Connexion à votre espace candidat requise.' });
+      return;
+    }
+    const payload = verifySessionToken(token);
+    if (!payload || payload.scope !== 'candidate') {
+      res.status(401).json({ error: 'Session candidat invalide ou expirée.' });
+      return;
+    }
+    const db = getDb();
+    const candidate = db.candidateAccounts.find((c) => c.id === payload.userId);
+    if (!candidate || !candidate.isVerified) {
+      res.status(403).json({ error: 'Espace candidat introuvable ou non vérifié.' });
+      return;
+    }
+    req.candidateId = candidate.id;
+    req.sessionScope = 'candidate';
     next();
   };
 }

@@ -1,6 +1,7 @@
 import type { OperationalAction, PublicUser } from '../types';
 
 let inMemoryToken: string | null = null;
+let inMemoryCandidateToken: string | null = null;
 
 export function setAuthToken(token: string | null): void {
   inMemoryToken = token;
@@ -14,10 +15,50 @@ export function getAuthHeaders(): Record<string, string> {
   return inMemoryToken ? { Authorization: `Bearer ${inMemoryToken}` } : {};
 }
 
+export function setCandidateToken(token: string | null): void {
+  inMemoryCandidateToken = token;
+}
+
+export function getCandidateToken(): string | null {
+  return inMemoryCandidateToken;
+}
+
+export function getCandidateAuthHeaders(): Record<string, string> {
+  return inMemoryCandidateToken ? { Authorization: `Bearer ${inMemoryCandidateToken}` } : {};
+}
+
 export async function apiFetch<T>(url: string, options: RequestInit = {}): Promise<T> {
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
     ...getAuthHeaders(),
+    ...(options.headers as Record<string, string> | undefined),
+  };
+
+  const res = await fetch(url, {
+    ...options,
+    headers,
+  });
+
+  const text = await res.text();
+  let data: unknown = null;
+  try {
+    data = text ? JSON.parse(text) : null;
+  } catch {
+    data = null;
+  }
+
+  if (!res.ok) {
+    const errMsg =
+      (data as { error?: string } | null)?.error || `Erreur serveur (${res.status})`;
+    throw new Error(errMsg);
+  }
+  return data as T;
+}
+
+export async function candidateApiFetch<T>(url: string, options: RequestInit = {}): Promise<T> {
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    ...getCandidateAuthHeaders(),
     ...(options.headers as Record<string, string> | undefined),
   };
 

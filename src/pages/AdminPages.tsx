@@ -231,7 +231,7 @@ export function AdminUsersPage({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Rechercher un utilisateur..."
-            className="h-10 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-3 text-sm focus:border-[#0B2545] focus:outline-none"
+            className="h-10 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-3 text-sm focus:border-[#2B1B6F] focus:outline-none"
           />
         </div>
         <Button onClick={openCreate}>
@@ -434,7 +434,7 @@ export function AdminUsersPage({
           {/* Two-Level Permissions Matrix */}
           <div className="space-y-3 border-t border-slate-200 pt-4">
             <div>
-              <h3 className="font-display text-sm font-bold text-[#0B2545]">
+              <h3 className="font-display text-sm font-bold text-[#2B1B6F]">
                 Matrice d’accès à deux niveaux
               </h3>
               <p className="text-xs text-slate-500">
@@ -472,7 +472,7 @@ export function AdminUsersPage({
                               key={act}
                               className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-[11px] cursor-pointer transition-colors ${
                                 checked
-                                  ? 'border-[#0B2545] bg-[#0B2545]/5 text-[#0B2545] font-semibold'
+                                  ? 'border-[#2B1B6F] bg-[#2B1B6F]/5 text-[#2B1B6F] font-semibold'
                                   : 'border-slate-200 text-slate-600 hover:bg-slate-50'
                               }`}
                             >
@@ -617,7 +617,7 @@ export function AdminDepartmentsPage({
           <div key={d.id} className="rounded-xl border border-slate-200 bg-white p-5 flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between">
-                <span className="font-mono-num text-xs font-semibold text-[#0B2545]">{d.code}</span>
+                <span className="font-mono-num text-xs font-semibold text-[#2B1B6F]">{d.code}</span>
                 <StatusLabel
                   tone={d.isActive ? 'success' : 'neutral'}
                   label={d.isActive ? 'Actif' : 'Désactivé'}
@@ -783,7 +783,7 @@ export function AdminRolesPage({ onRolesChanged }: { onRolesChanged: (r: Role[])
                 <span className="font-mono-num text-[11px] font-semibold text-slate-500">
                   {r.code}
                 </span>
-                <h3 className="font-display text-base font-bold text-[#0B2545]">{r.name}</h3>
+                <h3 className="font-display text-base font-bold text-[#2B1B6F]">{r.name}</h3>
               </div>
               <Button size="sm" variant="secondary" onClick={() => openEdit(r)}>
                 Modifier

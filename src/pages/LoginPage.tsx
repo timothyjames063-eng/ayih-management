@@ -19,7 +19,6 @@ export function LoginPage({
   const [bootLoading, setBootLoading] = useState(true);
   const [needsSetup, setNeedsSetup] = useState(false);
   const [hasEnvPasscode, setHasEnvPasscode] = useState(false);
-  const [supabaseReady, setSupabaseReady] = useState(false);
 
   // Setup state
   const [setupFullName, setSetupFullName] = useState('');
@@ -55,7 +54,6 @@ export function LoginPage({
     )
       .then((res) => {
         setNeedsSetup(res.needsSetup);
-        setSupabaseReady(res.supabaseConfigured);
         setHasEnvPasscode(res.hasEnvPasscode);
       })
       .catch(() => {})
@@ -183,55 +181,56 @@ export function LoginPage({
   }
 
   return (
-    <div className="min-h-screen grid lg:grid-cols-12 bg-slate-50">
+    <div className="min-h-screen grid lg:grid-cols-12 bg-[#F8F9FC]">
       {/* Left Institutional Panel */}
-      <div className="hidden lg:flex lg:col-span-5 flex-col justify-between bg-[#0B2545] p-10 text-white">
-        <AyihLogo light />
+      <div className="hidden lg:flex lg:col-span-5 flex-col justify-between bg-[#2B1B6F] p-10 text-white">
+        <div className="flex items-start">
+          <AyihLogo light />
+        </div>
 
         <div className="space-y-6 max-w-md">
-          <p className="text-xs font-semibold uppercase tracking-widest text-teal-300">
+          <p className="text-xs font-semibold uppercase tracking-widest text-emerald-300">
             The African Youth Impact Hub
           </p>
           <h1 className="font-display text-3xl font-bold leading-snug text-white">
             Plateforme de gestion organisationnelle, administrative et opérationnelle.
           </h1>
-          <p className="text-sm text-slate-300 leading-relaxed">
+          <p className="text-sm text-indigo-100/85 leading-relaxed">
             Un environnement unifié pour la gouvernance des départements, la gestion des ressources
             humaines, le pilotage des documents officiels et la collaboration sécurisée.
           </p>
-          <div className="border-t border-white/15 pt-6 grid grid-cols-2 gap-4 text-xs text-slate-300">
+          <div className="border-t border-white/15 pt-6 grid grid-cols-2 gap-4 text-xs text-indigo-100/80">
             <div>
               <div className="font-semibold text-white">Contrôle d’accès à 2 niveaux</div>
-              <div className="mt-0.5 text-slate-400">Modules & actions granulaires</div>
+              <div className="mt-0.5 text-indigo-200/75">Modules & actions granulaires</div>
             </div>
             <div>
               <div className="font-semibold text-white">Traçabilité intégrale</div>
-              <div className="mt-0.5 text-slate-400">Journalisation & conformité</div>
+              <div className="mt-0.5 text-indigo-200/75">Journalisation & conformité</div>
             </div>
           </div>
         </div>
 
-        <div className="text-xs text-slate-400 flex items-center justify-between">
+        <div className="text-xs text-indigo-200/80">
           <span>© {new Date().getFullYear()} The African Youth Impact Hub</span>
-          <span>{supabaseReady ? 'Supabase connecté' : 'Stockage local actif'}</span>
         </div>
       </div>
 
       {/* Right Authentication Area */}
       <div className="lg:col-span-7 flex items-center justify-center p-6 sm:p-10">
-        <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-7 sm:p-8">
-          <div className="mb-6 lg:hidden">
+        <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-7 sm:p-8 shadow-sm">
+          <div className="mb-6 flex justify-center lg:hidden">
             <AyihLogo />
           </div>
 
           {needsSetup ? (
             <>
               <div className="mb-6">
-                <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#0F766E]">
+                <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#0F8A4B]">
                   <ShieldCheck className="h-4 w-4" />
                   <span>Première mise en service</span>
                 </div>
-                <h2 className="mt-2 font-display text-xl font-bold text-[#0B2545]">
+                <h2 className="mt-2 font-display text-xl font-bold text-[#2B1B6F]">
                   Initialiser l’Administrateur Principal
                 </h2>
                 <p className="mt-1 text-xs text-slate-500 leading-relaxed">
@@ -307,7 +306,7 @@ export function LoginPage({
                   <KeyRound className="h-4 w-4" />
                   <span>Première connexion sécurisée</span>
                 </div>
-                <h2 className="mt-2 font-display text-xl font-bold text-[#0B2545]">
+                <h2 className="mt-2 font-display text-xl font-bold text-[#2B1B6F]">
                   Définir votre mot de passe définitif
                 </h2>
                 <p className="mt-1 text-xs text-slate-500 leading-relaxed">
@@ -347,7 +346,7 @@ export function LoginPage({
           ) : (
             <>
               <div className="mb-6">
-                <h2 className="font-display text-xl font-bold text-[#0B2545]">
+                <h2 className="font-display text-xl font-bold text-[#2B1B6F]">
                   Connexion à l’espace de travail
                 </h2>
                 <p className="mt-1 text-xs text-slate-500">
@@ -386,7 +385,7 @@ export function LoginPage({
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Votre mot de passe"
-                      className="w-full h-10 rounded-lg border border-slate-200 bg-white pl-3 pr-10 text-sm text-slate-900 focus:border-[#0B2545] focus:outline-none focus:ring-2 focus:ring-[#0B2545]/10"
+                      className="w-full h-10 rounded-lg border border-slate-200 bg-white pl-3 pr-10 text-sm text-slate-900 focus:border-[#2B1B6F] focus:outline-none focus:ring-2 focus:ring-[#2B1B6F]/10"
                     />
                     <button
                       type="button"
@@ -407,7 +406,7 @@ export function LoginPage({
                       setForgotMsg(null);
                       setForgotOpen(true);
                     }}
-                    className="text-xs font-medium text-[#0B2545] hover:underline cursor-pointer"
+                    className="text-xs font-medium text-[#2B1B6F] hover:underline cursor-pointer"
                   >
                     Mot de passe oublié ?
                   </button>

@@ -116,6 +116,7 @@ export interface DocumentTemplate {
   id: string;
   name: string;
   category: 'recruitment_call' | 'contract' | 'letter';
+  contractType?: string | null;
   organizationName: string;
   headerText: string;
   footerText: string;
@@ -123,8 +124,26 @@ export interface DocumentTemplate {
   primaryColor: string;
   letterheadFileId: string | null;
   wordTemplateFileId: string | null;
+  detectedVariables?: string[];
+  extractedTextPreview?: string;
   bodyTemplate: string;
   createdAt: string;
+}
+
+export interface CandidateAccount {
+  id: string;
+  fullName: string;
+  email: string;
+  phone: string;
+  location: string;
+  passwordHash: string;
+  passwordSalt: string;
+  isVerified: boolean;
+  verificationCodeHash: string | null;
+  verificationCodeSalt: string | null;
+  verificationExpiresAt: string | null;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface CampaignCriterion {
@@ -191,6 +210,7 @@ export interface ApplicationRecord {
   id: string;
   reference: string;
   campaignId: string;
+  candidateAccountId?: string | null;
   source: 'public_form' | 'excel_import' | 'csv_import' | 'manual';
   fullName: string;
   email: string;
@@ -289,6 +309,7 @@ export interface ContractRecord {
   id: string;
   reference: string;
   memberId: string;
+  templateId?: string | null;
   contractType:
     | 'Contrat de travail'
     | 'Contrat de volontariat'
@@ -303,6 +324,10 @@ export interface ContractRecord {
   signatureStatus: 'draft' | 'pending_signature' | 'signed' | 'renewed' | 'amended' | 'expired' | 'archived';
   fileId: string | null;
   fileName: string | null;
+  generatedDocxFileId?: string | null;
+  generatedDocxFileName?: string | null;
+  generatedText?: string | null;
+  mergedVariables?: Record<string, string>;
   notes: string;
   createdAt: string;
   updatedAt: string;
@@ -486,6 +511,7 @@ export interface PlatformDatabase {
   departments: Department[];
   roles: Role[];
   users: UserAccount[];
+  candidateAccounts: CandidateAccount[];
   files: StoredFile[];
   members: MemberRecord[];
   templates: DocumentTemplate[];

@@ -425,14 +425,14 @@ export function HrMembersPage({
               </div>
               <div>
                 <span className="text-slate-500">Solde congés :</span>{' '}
-                <span className="font-semibold text-[#0B2545] tabular-nums">
+                <span className="font-semibold text-[#2B1B6F] tabular-nums">
                   {selectedMember.leaveBalanceDays} jours
                 </span>
               </div>
             </div>
 
             <div className="space-y-3">
-              <h4 className="font-display text-sm font-bold text-[#0B2545]">
+              <h4 className="font-display text-sm font-bold text-[#2B1B6F]">
                 Documents administratifs
               </h4>
               {selectedMember.documents.length === 0 ? (
@@ -484,7 +484,7 @@ export function HrMembersPage({
                     />
                   </div>
                   <label className="flex h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-700 cursor-pointer">
-                    <FilePlus2 className="h-4 w-4 text-[#0B2545]" />
+                    <FilePlus2 className="h-4 w-4 text-[#2B1B6F]" />
                     <span className="truncate max-w-[140px]">
                       {docFile ? docFile.name : 'Fichier PDF'}
                     </span>
@@ -503,7 +503,7 @@ export function HrMembersPage({
             </div>
 
             <div className="space-y-2">
-              <h4 className="font-display text-sm font-bold text-[#0B2545]">
+              <h4 className="font-display text-sm font-bold text-[#2B1B6F]">
                 Historique du parcours
               </h4>
               <div className="max-h-44 overflow-y-auto divide-y divide-slate-100 rounded-lg border border-slate-200">

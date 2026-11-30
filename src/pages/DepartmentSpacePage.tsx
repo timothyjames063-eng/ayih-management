@@ -102,8 +102,8 @@ export function DepartmentSpacePage({
     <div className="space-y-5">
       <div className="rounded-xl border border-slate-200 bg-white p-5 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <div className="text-xs font-semibold text-[#0F766E]">{department.code}</div>
-          <h2 className="font-display text-lg font-bold text-[#0B2545]">{department.name}</h2>
+          <div className="text-xs font-semibold text-[#0F8A4B]">{department.code}</div>
+          <h2 className="font-display text-lg font-bold text-[#2B1B6F]">{department.name}</h2>
           <p className="text-xs text-slate-500 mt-0.5">{department.description}</p>
         </div>
         {canCreate && (
@@ -123,7 +123,7 @@ export function DepartmentSpacePage({
               onClick={() => setActiveModule(modKey)}
               className={`rounded-lg px-3 py-2 text-xs font-medium cursor-pointer ${
                 activeModule === modKey
-                  ? 'bg-[#0B2545] text-white'
+                  ? 'bg-[#2B1B6F] text-white'
                   : 'text-slate-600 hover:bg-slate-100'
               }`}
             >
@@ -174,7 +174,7 @@ export function DepartmentSpacePage({
                       <td className="px-4 py-3 text-slate-700">{op.ownerName}</td>
                       <td className="px-4 py-3 text-right tabular-nums">
                         {op.amount !== null ? (
-                          <div className="font-semibold text-[#0B2545]">
+                          <div className="font-semibold text-[#2B1B6F]">
                             {op.amount.toLocaleString('fr-FR')} {op.currency}
                           </div>
                         ) : (

@@ -38,9 +38,17 @@ import {
 } from './pages/CommonServicesPages';
 
 export default function App() {
-  const initialCampaignSlug = new URLSearchParams(window.location.search).get('campaign');
+  const searchParams = new URLSearchParams(window.location.search);
+  const initialCampaignSlug = searchParams.get('campaign');
+  const initialPortal = searchParams.get('portal');
 
   const [publicSlug, setPublicSlug] = useState<string | null>(initialCampaignSlug);
+  const [candidatePortalMode, setCandidatePortalMode] = useState<boolean>(
+    initialPortal === 'candidat'
+  );
+  const [publicPreviewMode, setPublicPreviewMode] = useState<'hr_preview' | 'public_candidate'>(
+    'public_candidate'
+  );
   const [user, setUser] = useState<PublicUser | null>(null);
   const [departments, setDepartments] = useState<Department[]>([]);
   const [roles, setRoles] = useState<Role[]>([]);
@@ -49,14 +57,18 @@ export default function App() {
   const [targetEntityId, setTargetEntityId] = useState<string | null>(null);
   const [pdfSource, setPdfSource] = useState<PdfViewerSource | null>(null);
 
-  if (publicSlug) {
+  if (publicSlug || candidatePortalMode) {
     return (
       <PublicCampaignPage
         slug={publicSlug}
+        mode={publicPreviewMode}
+        onSelectCampaignSlug={(slug) => setPublicSlug(slug)}
         onExitPublic={
-          user
+          publicPreviewMode === 'hr_preview' && user
             ? () => {
                 setPublicSlug(null);
+                setCandidatePortalMode(false);
+                setPublicPreviewMode('public_candidate');
                 window.history.replaceState({}, '', window.location.pathname);
               }
             : undefined
@@ -115,7 +127,7 @@ export default function App() {
     if (activePage === 'admin_audit') {
       return <AdminAuditPage />;
     }
-    if (activePage === 'hr_members') {
+    if (activePage === 'hr_members' && !user!.isMasterAdmin) {
       return (
         <HrMembersPage
           user={user!}
@@ -124,17 +136,20 @@ export default function App() {
         />
       );
     }
-    if (activePage === 'hr_recruitment') {
+    if (activePage === 'hr_recruitment' && !user!.isMasterAdmin) {
       return (
         <HrRecruitmentPage
           user={user!}
           departments={departments}
           onOpenPdf={setPdfSource}
-          onOpenPublicPreview={(slug) => setPublicSlug(slug)}
+          onOpenPublicPreview={(slug) => {
+            setPublicPreviewMode('hr_preview');
+            setPublicSlug(slug);
+          }}
         />
       );
     }
-    if (activePage === 'hr_onboarding') {
+    if (activePage === 'hr_onboarding' && !user!.isMasterAdmin) {
       return (
         <HrOnboardingPage
           user={user!}
@@ -143,19 +158,19 @@ export default function App() {
         />
       );
     }
-    if (activePage === 'hr_contracts') {
+    if (activePage === 'hr_contracts' && !user!.isMasterAdmin) {
       return <HrContractsPage user={user!} onOpenPdf={setPdfSource} />;
     }
-    if (activePage === 'hr_leaves') {
+    if (activePage === 'hr_leaves' && !user!.isMasterAdmin) {
       return <HrLeavesPage user={user!} onOpenPdf={setPdfSource} />;
     }
-    if (activePage === 'hr_evaluations') {
+    if (activePage === 'hr_evaluations' && !user!.isMasterAdmin) {
       return <HrEvaluationsPage user={user!} />;
     }
-    if (activePage === 'hr_trainings') {
+    if (activePage === 'hr_trainings' && !user!.isMasterAdmin) {
       return <HrTrainingsPage user={user!} />;
     }
-    if (activePage === 'hr_reports') {
+    if (activePage === 'hr_reports' && !user!.isMasterAdmin) {
       return <HrReportsPage user={user!} onOpenPdf={setPdfSource} />;
     }
     if (activePage === 'messaging') {
@@ -192,7 +207,7 @@ export default function App() {
         <ProfilePage user={user!} departments={departments} roles={roles} initialMode="password" />
       );
     }
-    if (activePage.startsWith('dept_space:')) {
+    if (activePage.startsWith('dept_space:') && !user!.isMasterAdmin) {
       const deptId = activePage.replace('dept_space:', '');
       const dept = departments.find((d) => d.id === deptId);
       if (dept) {

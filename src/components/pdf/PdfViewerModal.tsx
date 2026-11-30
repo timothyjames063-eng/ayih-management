@@ -237,7 +237,7 @@ export function PdfViewerModal({
         {/* Toolbar */}
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-white px-4 py-2.5">
           <div className="min-w-0 flex-1">
-            <h3 className="font-display text-sm font-bold text-[#0B2545] truncate">
+            <h3 className="font-display text-sm font-bold text-[#2B1B6F] truncate">
               {source.title}
             </h3>
             <p className="text-[11px] text-slate-500">
@@ -254,7 +254,7 @@ export function PdfViewerModal({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Rechercher dans le PDF..."
-                className="h-8 w-40 sm:w-52 rounded-md border border-slate-200 pl-8 pr-2 text-xs focus:border-[#0B2545] focus:outline-none"
+                className="h-8 w-40 sm:w-52 rounded-md border border-slate-200 pl-8 pr-2 text-xs focus:border-[#2B1B6F] focus:outline-none"
               />
             </div>
             <button
@@ -272,7 +272,7 @@ export function PdfViewerModal({
                   setActiveMatchIdx(next);
                   setPageNum(searchMatches[next]);
                 }}
-                className="h-8 rounded-md bg-[#0B2545]/10 px-2 text-xs font-medium text-[#0B2545] tabular-nums cursor-pointer"
+                className="h-8 rounded-md bg-[#2B1B6F]/10 px-2 text-xs font-medium text-[#2B1B6F] tabular-nums cursor-pointer"
               >
                 {activeMatchIdx + 1}/{searchMatches.length} (p.{searchMatches[activeMatchIdx]})
               </button>
@@ -332,7 +332,7 @@ export function PdfViewerModal({
               onClick={() => setFitMode('width')}
               className={`h-8 rounded-md border px-2 text-xs font-medium cursor-pointer ${
                 fitMode === 'width'
-                  ? 'border-[#0B2545] bg-[#0B2545] text-white'
+                  ? 'border-[#2B1B6F] bg-[#2B1B6F] text-white'
                   : 'border-slate-200 text-slate-700 hover:bg-slate-50'
               }`}
             >
@@ -343,7 +343,7 @@ export function PdfViewerModal({
               onClick={() => setFitMode('page')}
               className={`h-8 rounded-md border px-2 text-xs font-medium cursor-pointer ${
                 fitMode === 'page'
-                  ? 'border-[#0B2545] bg-[#0B2545] text-white'
+                  ? 'border-[#2B1B6F] bg-[#2B1B6F] text-white'
                   : 'border-slate-200 text-slate-700 hover:bg-slate-50'
               }`}
             >
@@ -401,7 +401,7 @@ export function PdfViewerModal({
         >
           {loading && (
             <div className="my-auto flex flex-col items-center gap-2 text-slate-600">
-              <Loader2 className="h-6 w-6 animate-spin text-[#0B2545]" />
+              <Loader2 className="h-6 w-6 animate-spin text-[#2B1B6F]" />
               <span className="text-xs font-medium">Chargement du document PDF...</span>
             </div>
           )}

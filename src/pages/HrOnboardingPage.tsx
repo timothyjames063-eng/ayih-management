@@ -130,7 +130,7 @@ export function HrOnboardingPage({
                   onClick={() => setActiveRecord(rec)}
                   className={`rounded-xl border p-4 cursor-pointer transition-colors ${
                     isSelected
-                      ? 'border-[#0B2545] bg-white shadow-sm'
+                      ? 'border-[#2B1B6F] bg-white shadow-sm'
                       : 'border-slate-200 bg-white hover:bg-slate-50'
                   }`}
                 >
@@ -178,7 +178,7 @@ export function HrOnboardingPage({
               <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-5">
                 <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
                   <div>
-                    <h3 className="font-display text-lg font-bold text-[#0B2545]">
+                    <h3 className="font-display text-lg font-bold text-[#2B1B6F]">
                       {activeRecord.candidateName}
                     </h3>
                     <p className="text-xs text-slate-500">

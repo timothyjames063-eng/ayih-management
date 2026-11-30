@@ -13,12 +13,14 @@ import {
   Plus,
   Search,
   Sparkles,
+  Trash2,
   Upload,
 } from 'lucide-react';
 import {
   apiFetch,
   canPerformAction,
   formatDateFr,
+  getAuthHeaders,
   readFileAsBase64,
 } from '../lib/api';
 import {
@@ -48,6 +50,7 @@ import {
 type SubTab =
   | 'overview'
   | 'campaigns'
+  | 'templates'
   | 'applications'
   | 'imports'
   | 'preselection'
@@ -57,7 +60,8 @@ type SubTab =
 
 const SUBTABS: Array<{ key: SubTab; label: string }> = [
   { key: 'overview', label: "Vue d'ensemble" },
-  { key: 'campaigns', label: 'Campagnes & Modèles' },
+  { key: 'campaigns', label: 'Campagnes' },
+  { key: 'templates', label: 'Modèles institutionnels' },
   { key: 'applications', label: 'Candidatures' },
   { key: 'imports', label: 'Importations Excel/CSV' },
   { key: 'preselection', label: 'Présélection & IA' },
@@ -110,6 +114,10 @@ export function HrRecruitmentPage({
   const [tplHeader, setTplHeader] = useState('APPEL OFFICIEL À CANDIDATURES');
   const [tplContact, setTplContact] = useState('rh@ayih-hub.org · Dakar, Sénégal');
   const [tplFooter, setTplFooter] = useState('Document institutionnel AYIH MANAGEMENT');
+  const [tplColor, setTplColor] = useState('#2B1B6F');
+  const [tplBody, setTplBody] = useState('');
+  const [tplLetterheadFile, setTplLetterheadFile] = useState<File | null>(null);
+  const [tplWordFile, setTplWordFile] = useState<File | null>(null);
 
   // Manual application modal
   const [appModalOpen, setAppModalOpen] = useState(false);
@@ -162,6 +170,7 @@ export function HrRecruitmentPage({
   const canEdit = canPerformAction(user, 'hr_recruitment', 'edit');
   const canValidate = canPerformAction(user, 'hr_recruitment', 'validate');
   const canReject = canPerformAction(user, 'hr_recruitment', 'reject');
+  const canDelete = canPerformAction(user, 'hr_recruitment', 'delete');
   const canDownload = canPerformAction(user, 'hr_recruitment', 'download');
 
   async function load() {
@@ -173,13 +182,14 @@ export function HrRecruitmentPage({
         interviews: InterviewRecord[];
         templates: DocumentTemplate[];
       }>('/api/hr/campaigns');
+      const recTemplates = res.templates.filter((t) => t.category === 'recruitment_call');
       setCampaigns(res.campaigns);
       setApplications(res.applications);
       setInterviews(res.interviews);
-      setTemplates(res.templates);
+      setTemplates(recTemplates);
       if (!appCampId && res.campaigns[0]) setAppCampId(res.campaigns[0].id);
       if (!importCampId && res.campaigns[0]) setImportCampId(res.campaigns[0].id);
-      if (!campTpl && res.templates[0]) setCampTpl(res.templates[0].id);
+      if (!campTpl && recTemplates[0]) setCampTpl(recTemplates[0].id);
       if (detailApp) {
         setDetailApp(res.applications.find((a) => a.id === detailApp.id) || null);
       }
@@ -240,7 +250,25 @@ export function HrRecruitmentPage({
 
   async function handleCreateTemplate(e: React.FormEvent) {
     e.preventDefault();
-    await apiFetch('/api/hr/templates', {
+    let letterheadFile = undefined;
+    if (tplLetterheadFile) {
+      letterheadFile = {
+        fileName: tplLetterheadFile.name,
+        mimeType: tplLetterheadFile.type || 'image/png',
+        base64Content: await readFileAsBase64(tplLetterheadFile),
+      };
+    }
+    let wordFile = undefined;
+    if (tplWordFile) {
+      wordFile = {
+        fileName: tplWordFile.name,
+        mimeType:
+          tplWordFile.type ||
+          'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        base64Content: await readFileAsBase64(tplWordFile),
+      };
+    }
+    const created = await apiFetch<DocumentTemplate>('/api/hr/templates', {
       method: 'POST',
       body: JSON.stringify({
         name: tplName,
@@ -249,12 +277,49 @@ export function HrRecruitmentPage({
         headerText: tplHeader,
         contactInfo: tplContact,
         footerText: tplFooter,
+        primaryColor: tplColor,
+        bodyTemplate: tplBody,
+        letterheadFile,
+        wordFile,
       }),
     });
     setTplModalOpen(false);
     setTplName('');
-    notify('Modèle institutionnel enregistré.');
+    setTplBody('');
+    setTplLetterheadFile(null);
+    setTplWordFile(null);
+    setCampTpl(created.id);
+    notify('Modèle institutionnel importé et prêt pour vos campagnes.');
     await load();
+  }
+
+  async function handleDeleteTemplate(id: string) {
+    await apiFetch(`/api/hr/templates/${id}`, { method: 'DELETE' });
+    notify('Modèle institutionnel supprimé.');
+    await load();
+  }
+
+  async function updateCampaignTemplate(c: RecruitmentCampaign, templateId: string) {
+    await apiFetch(`/api/hr/campaigns/${c.id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ templateId: templateId || null }),
+    });
+    notify('Modèle institutionnel appliqué à la campagne.');
+    await load();
+  }
+
+  async function downloadProtectedFile(fileId: string, fileName: string) {
+    const res = await fetch(`/api/files/${fileId}/content?download=1`, {
+      headers: getAuthHeaders(),
+    });
+    if (!res.ok) return;
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    a.click();
+    URL.revokeObjectURL(url);
   }
 
   async function handleCreateApplication(e: React.FormEvent) {
@@ -444,7 +509,7 @@ export function HrRecruitmentPage({
   return (
     <div className="space-y-5">
       {toast && (
-        <div className="rounded-xl border border-[#0F766E]/30 bg-[#0F766E]/10 px-4 py-2.5 text-xs font-medium text-[#0F766E]">
+        <div className="rounded-xl border border-[#0F8A4B]/30 bg-[#0F8A4B]/10 px-4 py-2.5 text-xs font-medium text-[#0F8A4B]">
           {toast}
         </div>
       )}
@@ -458,7 +523,7 @@ export function HrRecruitmentPage({
             onClick={() => setTab(t.key)}
             className={`rounded-lg px-3 py-2 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
               tab === t.key
-                ? 'bg-[#0B2545] text-white'
+                ? 'bg-[#2B1B6F] text-white'
                 : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
             }`}
           >
@@ -484,7 +549,7 @@ export function HrRecruitmentPage({
           </div>
 
           <div className="rounded-xl border border-slate-200 bg-white p-5">
-            <h3 className="font-display text-sm font-bold text-[#0B2545] mb-3">
+            <h3 className="font-display text-sm font-bold text-[#2B1B6F] mb-3">
               Suivi des campagnes de recrutement
             </h3>
             <div className="divide-y divide-slate-100">
@@ -495,7 +560,7 @@ export function HrRecruitmentPage({
                   <div key={c.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-xs">
                     <div>
                       <div className="font-semibold text-slate-900">
-                        <span className="font-mono-num text-[#0B2545] mr-2">{c.reference}</span>
+                        <span className="font-mono-num text-[#2B1B6F] mr-2">{c.reference}</span>
                         {c.title}
                       </div>
                       <div className="text-slate-500 mt-0.5 tabular-nums">
@@ -514,25 +579,23 @@ export function HrRecruitmentPage({
         </div>
       )}
 
-      {/* B. GESTION DES CAMPAGNES & MODÈLES */}
+      {/* B1. GESTION DES CAMPAGNES */}
       {tab === 'campaigns' && (
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="text-xs text-slate-600">
-              Créez vos campagnes, générez l’appel à candidatures en Word/PDF sur papier à en-tête et publiez le lien unique.
+              Créez vos campagnes, associez un modèle institutionnel et générez automatiquement les appels à candidatures officiels.
             </div>
             <div className="flex gap-2">
+              <Button variant="secondary" onClick={() => setTab('templates')}>
+                <Layers className="h-4 w-4" />
+                Gérer les modèles ({templates.length})
+              </Button>
               {canCreate && (
-                <>
-                  <Button variant="secondary" onClick={() => setTplModalOpen(true)}>
-                    <Layers className="h-4 w-4" />
-                    Modèle à en-tête
-                  </Button>
-                  <Button onClick={() => setCampModalOpen(true)}>
-                    <Plus className="h-4 w-4" />
-                    Nouvelle campagne
-                  </Button>
-                </>
+                <Button onClick={() => setCampModalOpen(true)}>
+                  <Plus className="h-4 w-4" />
+                  Nouvelle campagne
+                </Button>
               )}
             </div>
           </div>
@@ -545,14 +608,22 @@ export function HrRecruitmentPage({
                 <div key={c.id} className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                      <div className="flex items-center gap-2 text-xs text-slate-500">
-                        <span className="font-mono-num font-semibold text-[#0B2545]">
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                        <span className="font-mono-num font-semibold text-[#2B1B6F]">
                           {c.reference}
                         </span>
                         <span>·</span>
                         <span>{c.positions}</span>
                         <span>·</span>
                         <span>Clôture : {c.closeDate}</span>
+                        {tpl && (
+                          <>
+                            <span>·</span>
+                            <span className="font-medium text-[#0F8A4B]">
+                              Modèle : {tpl.name}
+                            </span>
+                          </>
+                        )}
                       </div>
                       <h3 className="mt-1 font-display text-base font-bold text-slate-900">
                         {c.title}
@@ -565,6 +636,23 @@ export function HrRecruitmentPage({
                   </div>
 
                   <p className="text-xs text-slate-600 leading-relaxed">{c.presentation}</p>
+
+                  {canEdit && templates.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      <span className="text-slate-500">Modèle officiel appliqué :</span>
+                      <select
+                        value={c.templateId || tpl?.id || ''}
+                        onChange={(e) => updateCampaignTemplate(c, e.target.value)}
+                        className="h-8 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs font-medium text-slate-800"
+                      >
+                        {templates.map((t) => (
+                          <option key={t.id} value={t.id}>
+                            {t.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
 
                   <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
                     <Button
@@ -667,6 +755,112 @@ export function HrRecruitmentPage({
         </div>
       )}
 
+      {/* B2. MODÈLES INSTITUTIONNELS D'APPELS À CANDIDATURES */}
+      {tab === 'templates' && (
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="text-xs text-slate-600 max-w-2xl">
+              Importez ou configurez plusieurs modèles institutionnels (en-tête officiel, papier à en-tête image, trame Word .docx, charte couleur et mentions). Lors de la création d’une campagne, le modèle sélectionné est appliqué automatiquement à l’appel à candidatures et à la page publique.
+            </div>
+            {canCreate && (
+              <Button onClick={() => setTplModalOpen(true)}>
+                <Plus className="h-4 w-4" />
+                Ajouter / Importer un modèle
+              </Button>
+            )}
+          </div>
+
+          {templates.length === 0 ? (
+            <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-xs text-slate-500">
+              Aucun modèle institutionnel enregistré. Cliquez sur « Ajouter / Importer un modèle » pour commencer.
+            </div>
+          ) : (
+            <div className="grid gap-4 md:grid-cols-2">
+              {templates.map((tpl) => (
+                <div key={tpl.id} className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-start gap-3">
+                      <span
+                        className="mt-1 h-4 w-4 shrink-0 rounded border border-slate-200"
+                        style={{ backgroundColor: tpl.primaryColor || '#2B1B6F' }}
+                      />
+                      <div>
+                        <h3 className="font-display text-sm font-bold text-[#2B1B6F]">
+                          {tpl.name}
+                        </h3>
+                        <div className="text-[11px] text-slate-500">{tpl.organizationName}</div>
+                      </div>
+                    </div>
+                    {(canDelete || canEdit) && templates.length > 1 && (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => handleDeleteTemplate(tpl.id)}
+                      >
+                        <Trash2 className="h-3.5 w-3.5 text-red-600" />
+                        Supprimer
+                      </Button>
+                    )}
+                  </div>
+
+                  <div className="rounded-lg border border-slate-100 bg-slate-50 p-3 text-xs space-y-1">
+                    <div>
+                      <span className="font-semibold text-slate-700">En-tête :</span>{' '}
+                      <span className="text-slate-600">{tpl.headerText}</span>
+                    </div>
+                    <div>
+                      <span className="font-semibold text-slate-700">Coordonnées :</span>{' '}
+                      <span className="text-slate-600">{tpl.contactInfo}</span>
+                    </div>
+                    <div>
+                      <span className="font-semibold text-slate-700">Pied de page :</span>{' '}
+                      <span className="text-slate-600">{tpl.footerText}</span>
+                    </div>
+                    {tpl.bodyTemplate && (
+                      <div className="pt-1 text-[11px] text-slate-500 line-clamp-2">
+                        {tpl.bodyTemplate}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 pt-1">
+                    <div className="flex flex-wrap gap-3">
+                      <span>
+                        Papier en-tête :{' '}
+                        <strong className="text-slate-800">
+                          {tpl.letterheadFileId ? 'Image importée' : 'Standard AYIH'}
+                        </strong>
+                      </span>
+                      <span>
+                        Trame Word :{' '}
+                        <strong className="text-slate-800">
+                          {tpl.wordTemplateFileId ? '.docx importé' : 'Génération auto'}
+                        </strong>
+                      </span>
+                    </div>
+                    {tpl.wordTemplateFileId && canDownload && (
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        onClick={() =>
+                          downloadProtectedFile(
+                            tpl.wordTemplateFileId!,
+                            `${tpl.name.replace(/\s+/g, '_')}.docx`
+                          )
+                        }
+                      >
+                        <Download className="h-3.5 w-3.5" />
+                        Télécharger .docx
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
       {/* C. CANDIDATURES */}
       {tab === 'applications' && (
         <div className="space-y-4">
@@ -763,7 +957,7 @@ export function HrRecruitmentPage({
       {tab === 'imports' && (
         <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-5">
           <div>
-            <h3 className="font-display text-base font-bold text-[#0B2545]">
+            <h3 className="font-display text-base font-bold text-[#2B1B6F]">
               Importation en masse Excel (.xlsx) ou CSV
             </h3>
             <p className="mt-1 text-xs text-slate-500">
@@ -784,7 +978,7 @@ export function HrRecruitmentPage({
                 </option>
               ))}
             </Select>
-            <label className="flex h-10 items-center justify-center gap-2 rounded-lg border border-dashed border-[#0B2545]/40 bg-slate-50 px-4 text-xs font-semibold text-[#0B2545] cursor-pointer hover:bg-slate-100">
+            <label className="flex h-10 items-center justify-center gap-2 rounded-lg border border-dashed border-[#2B1B6F]/40 bg-slate-50 px-4 text-xs font-semibold text-[#2B1B6F] cursor-pointer hover:bg-slate-100">
               <Upload className="h-4 w-4" />
               Sélectionner un fichier .xlsx ou .csv
               <input
@@ -901,7 +1095,7 @@ export function HrRecruitmentPage({
                       </div>
                       <div className="text-xs text-slate-500">
                         {a.education} · Note jury :{' '}
-                        <strong className="text-[#0B2545] tabular-nums">
+                        <strong className="text-[#2B1B6F] tabular-nums">
                           {a.evaluations[0]?.totalScore !== undefined
                             ? `${a.evaluations[0].totalScore}/20`
                             : 'Non noté'}
@@ -940,9 +1134,9 @@ export function HrRecruitmentPage({
                   </div>
 
                   {a.aiAnalysis && (
-                    <div className="rounded-lg border border-[#0F766E]/25 bg-[#0F766E]/5 p-4 text-xs space-y-2">
+                    <div className="rounded-lg border border-[#0F8A4B]/25 bg-[#0F8A4B]/5 p-4 text-xs space-y-2">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-semibold text-[#0F766E]">
+                        <span className="font-semibold text-[#0F8A4B]">
                           Synthèse IA (aide à la décision humaine)
                         </span>
                         <span className="font-mono-num text-slate-700">
@@ -977,7 +1171,7 @@ export function HrRecruitmentPage({
                 return (
                   <div key={iv.id} className="rounded-xl border border-slate-200 bg-white p-5 flex flex-wrap items-center justify-between gap-4">
                     <div>
-                      <div className="font-display text-sm font-bold text-[#0B2545]">
+                      <div className="font-display text-sm font-bold text-[#2B1B6F]">
                         {appRec?.fullName || 'Candidat'} · {iv.locationOrLink}
                       </div>
                       <div className="text-xs text-slate-500 mt-0.5 tabular-nums">
@@ -1184,6 +1378,18 @@ export function HrRecruitmentPage({
                 </option>
               ))}
             </Select>
+            <Select
+              label="Modèle institutionnel appliqué"
+              value={campTpl}
+              onChange={(e) => setCampTpl(e.target.value)}
+            >
+              {templates.length === 0 && <option value="">Modèle institutionnel par défaut</option>}
+              {templates.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.name}
+                </option>
+              ))}
+            </Select>
             <Input
               label="Date d'ouverture"
               type="date"
@@ -1234,35 +1440,98 @@ export function HrRecruitmentPage({
       <Modal
         open={tplModalOpen}
         onClose={() => setTplModalOpen(false)}
-        title="Nouveau modèle de papier à en-tête officiel"
+        title="Importer ou créer un modèle institutionnel"
+        maxWidth="max-w-2xl"
       >
         <form onSubmit={handleCreateTemplate} className="space-y-4">
-          <Input
-            label="Nom du modèle"
-            required
-            value={tplName}
-            onChange={(e) => setTplName(e.target.value)}
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Input
+              label="Nom du modèle"
+              required
+              placeholder="Ex. Appel à candidatures Programme Jeunesse"
+              value={tplName}
+              onChange={(e) => setTplName(e.target.value)}
+            />
+            <Input
+              label="Organisation"
+              value={tplOrg}
+              onChange={(e) => setTplOrg(e.target.value)}
+            />
+            <Input
+              label="En-tête institutionnel"
+              value={tplHeader}
+              onChange={(e) => setTplHeader(e.target.value)}
+            />
+            <div className="space-y-1">
+              <label className="block text-xs font-semibold text-slate-700">
+                Couleur institutionnelle
+              </label>
+              <div className="flex items-center gap-2">
+                <input
+                  type="color"
+                  value={tplColor}
+                  onChange={(e) => setTplColor(e.target.value)}
+                  className="h-10 w-12 cursor-pointer rounded border border-slate-200 bg-white p-1"
+                />
+                <input
+                  type="text"
+                  value={tplColor}
+                  onChange={(e) => setTplColor(e.target.value)}
+                  className="h-10 flex-1 rounded-lg border border-slate-200 px-3 text-xs font-mono-num"
+                />
+              </div>
+            </div>
+            <Input
+              label="Coordonnées officielles"
+              value={tplContact}
+              onChange={(e) => setTplContact(e.target.value)}
+            />
+            <Input
+              label="Pied de page"
+              value={tplFooter}
+              onChange={(e) => setTplFooter(e.target.value)}
+            />
+          </div>
+
+          <Textarea
+            label="Texte ou clauses d’introduction officielles (optionnel)"
+            rows={3}
+            placeholder="Texte standard repris en en-tête de l’appel à candidatures..."
+            value={tplBody}
+            onChange={(e) => setTplBody(e.target.value)}
           />
-          <Input
-            label="Organisation"
-            value={tplOrg}
-            onChange={(e) => setTplOrg(e.target.value)}
-          />
-          <Input
-            label="En-tête institutionnel"
-            value={tplHeader}
-            onChange={(e) => setTplHeader(e.target.value)}
-          />
-          <Input
-            label="Coordonnées officielles"
-            value={tplContact}
-            onChange={(e) => setTplContact(e.target.value)}
-          />
-          <Input
-            label="Pied de page"
-            value={tplFooter}
-            onChange={(e) => setTplFooter(e.target.value)}
-          />
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="block rounded-lg border border-dashed border-slate-300 bg-slate-50 p-3 text-xs cursor-pointer hover:bg-slate-100">
+              <span className="font-semibold text-slate-800 block">
+                Image papier à en-tête (PNG/JPG, optionnel)
+              </span>
+              <span className="text-[11px] text-slate-500 mt-1 block truncate">
+                {tplLetterheadFile ? tplLetterheadFile.name : 'Choisir un visuel d’en-tête'}
+              </span>
+              <input
+                type="file"
+                accept=".png,.jpg,.jpeg"
+                className="hidden"
+                onChange={(e) => setTplLetterheadFile(e.target.files?.[0] || null)}
+              />
+            </label>
+            <label className="block rounded-lg border border-dashed border-slate-300 bg-slate-50 p-3 text-xs cursor-pointer hover:bg-slate-100">
+              <span className="font-semibold text-slate-800 block">
+                Modèle Word institutionnel (.docx, optionnel)
+              </span>
+              <span className="text-[11px] text-slate-500 mt-1 block truncate">
+                {tplWordFile ? tplWordFile.name : 'Importer un fichier .docx officiel'}
+              </span>
+              <input
+                type="file"
+                accept=".docx"
+                className="hidden"
+                onChange={(e) => setTplWordFile(e.target.files?.[0] || null)}
+              />
+            </label>
+          </div>
+
           <div className="flex justify-end gap-2">
             <Button type="button" variant="secondary" onClick={() => setTplModalOpen(false)}>
               Annuler
@@ -1365,7 +1634,7 @@ export function HrRecruitmentPage({
 
             {detailApp.attachments.length > 0 && (
               <div className="space-y-2">
-                <div className="font-bold text-[#0B2545]">Pièces jointes</div>
+                <div className="font-bold text-[#2B1B6F]">Pièces jointes</div>
                 {detailApp.attachments.map((att) => (
                   <div
                     key={att.id}
@@ -1399,7 +1668,7 @@ export function HrRecruitmentPage({
                 onSubmit={handleEvaluate}
                 className="space-y-3 rounded-lg border border-slate-200 p-4"
               >
-                <div className="font-bold text-[#0B2545]">Grille de notation (sur 20)</div>
+                <div className="font-bold text-[#2B1B6F]">Grille de notation (sur 20)</div>
                 {(
                   campaigns.find((c) => c.id === detailApp.campaignId)?.criteria || []
                 ).map((crit) => (
@@ -1523,7 +1792,7 @@ function StatBox({ label, value }: { label: string; value: number }) {
   return (
     <div className="rounded-xl border border-slate-200 bg-white p-4">
       <div className="text-xs text-slate-500">{label}</div>
-      <div className="mt-1 font-display text-2xl font-bold text-[#0B2545] tabular-nums">
+      <div className="mt-1 font-display text-2xl font-bold text-[#2B1B6F] tabular-nums">
         {value}
       </div>
     </div>

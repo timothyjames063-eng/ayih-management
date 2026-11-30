@@ -1359,5 +1359,37 @@
       "createdAt": "2026-11-30T09:30:41.370Z"
     }
   ],
-  "aiInteractions": []
+  "aiInteractions": [],
+  "candidateAccounts": [
+    {
+      "id": "94e4a035-8983-4cb1-82d2-aec3c9e7a778",
+      "fullName": "Aminata Diallo",
+      "email": "candidat.smoke.1796036002@example.org",
+      "phone": "+221770000000",
+      "location": "Dakar",
+      "passwordHash": "5958d2f537223d3aef28d7054967cf95fbd525edfd38b25a3e31ef2507eea63685ac3283ac9522bdd9fbd841a8a79fe32b326d30f0fe5d9359bbcc42b6ee8384",
+      "passwordSalt": "b6ecee32b8398f24c5dbbdb3f9335ba5",
+      "isVerified": false,
+      "verificationCodeHash": "66b08185736da5cbf956b4776172eb4f3285a364b47cdd9e7974da88b810d096bfa118a2fb5b26632861154094d0191b36b8f367a6a450fbd57481a65ac6fbd7",
+      "verificationCodeSalt": "699bd6fb264ce8c9d73923bc8b7ff460",
+      "verificationExpiresAt": "2026-11-30T11:08:22.696Z",
+      "createdAt": "2026-11-30T10:53:22.696Z",
+      "updatedAt": "2026-11-30T10:53:22.696Z"
+    },
+    {
+      "id": "6c0c0b8b-e954-4dde-9f9f-b0aa1d6fb845",
+      "fullName": "Aminata Diallo",
+      "email": "smoke.candidat.1796036008800@example.org",
+      "phone": "+221770000000",
+      "location": "Dakar",
+      "passwordHash": "037cca31c372b3d9730fffa9c5e8d32debbb955e6605dcfe3c96495a54148238e3c01d94e23d78430e6309d5fa49657fba766b981996b3804ce6cc6cb7a2245c",
+      "passwordSalt": "d7f3f4922eb87d326ed5cc09d5b9d351",
+      "isVerified": true,
+      "verificationCodeHash": null,
+      "verificationCodeSalt": null,
+      "verificationExpiresAt": null,
+      "createdAt": "2026-11-30T10:53:29.033Z",
+      "updatedAt": "2026-11-30T10:53:29.108Z"
+    }
+  ]
 }

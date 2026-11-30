@@ -83,8 +83,13 @@ export function AppShell({
   onLogout: () => void;
   children: React.ReactNode;
 }) {
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(activePage !== 'dashboard');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Automatic sidebar behavior: expanded on Dashboard, reduced to icons on other pages
+  useEffect(() => {
+    setSidebarCollapsed(activePage !== 'dashboard');
+  }, [activePage]);
 
   const [notifOpen, setNotifOpen] = useState(false);
   const [msgOpen, setMsgOpen] = useState(false);
@@ -179,18 +184,24 @@ export function AppShell({
     }
   }
 
-  // Visible department modules respecting Level 1 access
-  const visibleAdminItems = ADMIN_NAV_ITEMS.filter((item) => canAccessModule(user, item.key));
-  const visibleHrItems = HR_NAV_ITEMS.filter((item) => canAccessModule(user, item.key));
-  const otherDepartments = departments.filter(
-    (d) =>
-      d.isActive &&
-      d.code !== 'ADMIN' &&
-      d.code !== 'RH' &&
-      (user.isMasterAdmin ||
-        d.id === user.departmentId ||
-        d.modules.some((m) => canAccessModule(user, m)))
-  );
+  // Role-based menu visibility:
+  // Master Admin ONLY sees Common Services + Administration Principale (no HR or department modules).
+  // Non-admin users see Common Services + only modules matching their department, role & permissions.
+  const visibleAdminItems = user.isMasterAdmin
+    ? ADMIN_NAV_ITEMS
+    : ADMIN_NAV_ITEMS.filter((item) => canAccessModule(user, item.key));
+  const visibleHrItems = user.isMasterAdmin
+    ? []
+    : HR_NAV_ITEMS.filter((item) => canAccessModule(user, item.key));
+  const otherDepartments = user.isMasterAdmin
+    ? []
+    : departments.filter(
+        (d) =>
+          d.isActive &&
+          d.code !== 'ADMIN' &&
+          d.code !== 'RH' &&
+          d.modules.some((m) => canAccessModule(user, m))
+      );
 
   const todayFormatted = new Date().toLocaleDateString('fr-FR', {
     weekday: 'short',
@@ -199,31 +210,33 @@ export function AppShell({
     year: 'numeric',
   });
 
-  const navLinkClass = (isActive: boolean) =>
-    `flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors cursor-pointer ${
+  const navLinkClass = (isActive: boolean, collapsedState = false) =>
+    `flex w-full items-center ${
+      collapsedState ? 'justify-center px-2' : 'gap-3 px-3'
+    } rounded-lg py-2.5 text-sm font-medium transition-colors cursor-pointer ${
       isActive
-        ? 'bg-[#0B2545] text-white'
+        ? 'bg-[#2B1B6F] text-white'
         : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
     }`;
 
-  const renderSidebarContent = (isMobile = false) => (
+  const renderSidebarContent = (isMobile = false) => {
+    const isReduced = !isMobile && sidebarCollapsed;
+    return (
     <div className="flex h-full flex-col bg-white border-r border-slate-200">
       {/* 1. Logo de l'organisation */}
-      <div className="flex h-16 items-center justify-between border-b border-slate-200 px-4 shrink-0">
-        <AyihLogo collapsed={!isMobile && sidebarCollapsed} />
+      <div className={`flex h-16 items-center border-b border-slate-200 shrink-0 ${isReduced ? 'justify-center px-2' : 'justify-between px-4'}`}>
+        <AyihLogo collapsed={isReduced} />
         {!isMobile ? (
-          <button
-            type="button"
-            onClick={() => setSidebarCollapsed((c) => !c)}
-            className="hidden lg:flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 cursor-pointer"
-            title={sidebarCollapsed ? 'Développer le menu' : 'Réduire le menu'}
-          >
-            {sidebarCollapsed ? (
-              <PanelLeftOpen className="h-4 w-4" />
-            ) : (
+          !isReduced && (
+            <button
+              type="button"
+              onClick={() => setSidebarCollapsed(true)}
+              className="hidden lg:flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 cursor-pointer"
+              title="Réduire le menu"
+            >
               <PanelLeftClose className="h-4 w-4" />
-            )}
-          </button>
+            </button>
+          )
         ) : (
           <button
             type="button"
@@ -235,36 +248,38 @@ export function AppShell({
         )}
       </div>
 
-      <div className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
+      <div className={`flex-1 overflow-y-auto py-4 space-y-5 ${isReduced ? 'px-2' : 'px-3'}`}>
         {/* 2. Tableau de bord · 3. Messagerie · 4. Notifications · 5. Partage de documents */}
         <nav className="space-y-1">
           <button
             type="button"
+            title="Tableau de bord"
             onClick={() => {
               onNavigate('dashboard');
               setMobileMenuOpen(false);
             }}
-            className={navLinkClass(activePage === 'dashboard')}
+            className={navLinkClass(activePage === 'dashboard', isReduced)}
           >
             <LayoutDashboard className="h-4 w-4 shrink-0" />
-            {(!sidebarCollapsed || isMobile) && <span className="truncate">Tableau de bord</span>}
+            {!isReduced && <span className="truncate">Tableau de bord</span>}
           </button>
 
           {canAccessModule(user, 'messaging') && (
             <button
               type="button"
+              title="Messagerie"
               onClick={() => {
                 onNavigate('messaging');
                 setMobileMenuOpen(false);
               }}
-              className={navLinkClass(activePage === 'messaging')}
+              className={navLinkClass(activePage === 'messaging', isReduced)}
             >
               <MessageSquare className="h-4 w-4 shrink-0" />
-              {(!sidebarCollapsed || isMobile) && (
+              {!isReduced && (
                 <span className="flex flex-1 items-center justify-between truncate">
                   <span>Messagerie</span>
                   {unreadMsgCount > 0 && (
-                    <span className="font-mono-num text-xs font-semibold text-[#0F766E]">
+                    <span className="font-mono-num text-xs font-semibold text-[#0F8A4B]">
                       {unreadMsgCount}
                     </span>
                   )}
@@ -275,18 +290,19 @@ export function AppShell({
 
           <button
             type="button"
+            title="Notifications"
             onClick={() => {
               onNavigate('notifications');
               setMobileMenuOpen(false);
             }}
-            className={navLinkClass(activePage === 'notifications')}
+            className={navLinkClass(activePage === 'notifications', isReduced)}
           >
             <Bell className="h-4 w-4 shrink-0" />
-            {(!sidebarCollapsed || isMobile) && (
+            {!isReduced && (
               <span className="flex flex-1 items-center justify-between truncate">
                 <span>Notifications</span>
                 {unreadNotifCount > 0 && (
-                  <span className="font-mono-num text-xs font-semibold text-[#0F766E]">
+                  <span className="font-mono-num text-xs font-semibold text-[#0F8A4B]">
                     {unreadNotifCount}
                   </span>
                 )}
@@ -297,24 +313,25 @@ export function AppShell({
           {canAccessModule(user, 'documents') && (
             <button
               type="button"
+              title="Partage de documents"
               onClick={() => {
                 onNavigate('documents');
                 setMobileMenuOpen(false);
               }}
-              className={navLinkClass(activePage === 'documents')}
+              className={navLinkClass(activePage === 'documents', isReduced)}
             >
               <FolderOpen className="h-4 w-4 shrink-0" />
-              {(!sidebarCollapsed || isMobile) && (
+              {!isReduced && (
                 <span className="truncate">Partage de documents</span>
               )}
             </button>
           )}
         </nav>
 
-        {/* 6. Espace départemental et ses modules */}
+        {/* 6. Espace Administration / Départemental selon profil */}
         {visibleAdminItems.length > 0 && (
           <div className="pt-2 border-t border-slate-100">
-            {(!sidebarCollapsed || isMobile) && (
+            {!isReduced && (
               <div className="px-3 pb-2 text-[11px] font-semibold text-slate-400">
                 Administration principale
               </div>
@@ -326,14 +343,15 @@ export function AppShell({
                   <button
                     key={item.key}
                     type="button"
+                    title={item.label}
                     onClick={() => {
                       onNavigate(item.key);
                       setMobileMenuOpen(false);
                     }}
-                    className={navLinkClass(activePage === item.key)}
+                    className={navLinkClass(activePage === item.key, isReduced)}
                   >
                     <Icon className="h-4 w-4 shrink-0" />
-                    {(!sidebarCollapsed || isMobile) && (
+                    {!isReduced && (
                       <span className="truncate">{item.label}</span>
                     )}
                   </button>
@@ -345,7 +363,7 @@ export function AppShell({
 
         {visibleHrItems.length > 0 && (
           <div className="pt-2 border-t border-slate-100">
-            {(!sidebarCollapsed || isMobile) && (
+            {!isReduced && (
               <div className="px-3 pb-2 text-[11px] font-semibold text-slate-400">
                 Ressources humaines
               </div>
@@ -357,14 +375,15 @@ export function AppShell({
                   <button
                     key={item.key}
                     type="button"
+                    title={item.label}
                     onClick={() => {
                       onNavigate(item.key);
                       setMobileMenuOpen(false);
                     }}
-                    className={navLinkClass(activePage === item.key)}
+                    className={navLinkClass(activePage === item.key, isReduced)}
                   >
                     <Icon className="h-4 w-4 shrink-0" />
-                    {(!sidebarCollapsed || isMobile) && (
+                    {!isReduced && (
                       <span className="truncate">{item.label}</span>
                     )}
                   </button>
@@ -376,7 +395,7 @@ export function AppShell({
 
         {otherDepartments.length > 0 && (
           <div className="pt-2 border-t border-slate-100">
-            {(!sidebarCollapsed || isMobile) && (
+            {!isReduced && (
               <div className="px-3 pb-2 text-[11px] font-semibold text-slate-400">
                 Espaces départementaux
               </div>
@@ -388,14 +407,15 @@ export function AppShell({
                   <button
                     key={dept.id}
                     type="button"
+                    title={dept.name}
                     onClick={() => {
                       onNavigate(pageKey);
                       setMobileMenuOpen(false);
                     }}
-                    className={navLinkClass(activePage === pageKey)}
+                    className={navLinkClass(activePage === pageKey, isReduced)}
                   >
                     <FolderKanban className="h-4 w-4 shrink-0" />
-                    {(!sidebarCollapsed || isMobile) && (
+                    {!isReduced && (
                       <span className="truncate">{dept.name}</span>
                     )}
                   </button>
@@ -407,34 +427,47 @@ export function AppShell({
       </div>
 
       {/* 7. Liens utiles en bas de la barre */}
-      <div className="border-t border-slate-200 p-3 shrink-0 space-y-1">
+      <div className={`border-t border-slate-200 shrink-0 space-y-1 ${isReduced ? 'p-2' : 'p-3'}`}>
         {user.aiEnabled && canAccessModule(user, 'ai_assistant') && (
           <button
             type="button"
+            title="Assistant IA AYIH"
             onClick={() => {
               setAiOpen(true);
               setMobileMenuOpen(false);
             }}
-            className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-[#0F766E] hover:bg-[#0F766E]/10 transition-colors cursor-pointer"
+            className={`flex w-full items-center ${isReduced ? 'justify-center px-2' : 'gap-3 px-3'} rounded-lg py-2 text-sm font-medium text-[#0F8A4B] hover:bg-[#0F8A4B]/10 transition-colors cursor-pointer`}
           >
             <Sparkles className="h-4 w-4 shrink-0" />
-            {(!sidebarCollapsed || isMobile) && <span className="truncate">Assistant IA AYIH</span>}
+            {!isReduced && <span className="truncate">Assistant IA AYIH</span>}
           </button>
         )}
         <button
           type="button"
+          title="Liens utiles"
           onClick={() => {
             onNavigate('links');
             setMobileMenuOpen(false);
           }}
-          className={navLinkClass(activePage === 'links')}
+          className={navLinkClass(activePage === 'links', isReduced)}
         >
           <Link2 className="h-4 w-4 shrink-0" />
-          {(!sidebarCollapsed || isMobile) && <span className="truncate">Liens utiles</span>}
+          {!isReduced && <span className="truncate">Liens utiles</span>}
         </button>
+        {isReduced && (
+          <button
+            type="button"
+            title="Développer la barre latérale"
+            onClick={() => setSidebarCollapsed(false)}
+            className="hidden lg:flex w-full items-center justify-center rounded-lg py-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
+          >
+            <PanelLeftOpen className="h-4 w-4" />
+          </button>
+        )}
       </div>
     </div>
-  );
+    );
+  };
 
   return (
     <div className="flex h-screen w-full overflow-hidden bg-slate-50">
@@ -473,7 +506,7 @@ export function AppShell({
             >
               <Menu className="h-5 w-5" />
             </button>
-            <h1 className="font-display text-base sm:text-lg font-bold text-[#0B2545] truncate">
+            <h1 className="font-display text-base sm:text-lg font-bold text-[#2B1B6F] truncate">
               {pageTitle}
             </h1>
           </div>
@@ -501,7 +534,7 @@ export function AppShell({
               >
                 <Bell className="h-4 w-4" />
                 {unreadNotifCount > 0 && (
-                  <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#0F766E] px-1 font-mono-num text-[10px] font-bold text-white">
+                  <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#0F8A4B] px-1 font-mono-num text-[10px] font-bold text-white">
                     {unreadNotifCount}
                   </span>
                 )}
@@ -520,7 +553,7 @@ export function AppShell({
                           await apiFetch('/api/notifications/read-all', { method: 'POST' });
                           setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
                         }}
-                        className="text-xs font-medium text-[#0B2545] hover:underline cursor-pointer"
+                        className="text-xs font-medium text-[#2B1B6F] hover:underline cursor-pointer"
                       >
                         Tout marquer comme lu
                       </button>
@@ -543,7 +576,7 @@ export function AppShell({
                           <div className="flex items-start justify-between gap-2">
                             <span
                               className={`text-xs font-semibold ${
-                                !n.isRead ? 'text-[#0B2545]' : 'text-slate-700'
+                                !n.isRead ? 'text-[#2B1B6F]' : 'text-slate-700'
                               }`}
                             >
                               {n.title}
@@ -564,7 +597,7 @@ export function AppShell({
                         setNotifOpen(false);
                         onNavigate('notifications');
                       }}
-                      className="text-xs font-semibold text-[#0B2545] hover:underline cursor-pointer"
+                      className="text-xs font-semibold text-[#2B1B6F] hover:underline cursor-pointer"
                     >
                       Consulter toutes les notifications
                     </button>
@@ -588,7 +621,7 @@ export function AppShell({
                 >
                   <MessageSquare className="h-4 w-4" />
                   {unreadMsgCount > 0 && (
-                    <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#0B2545] px-1 font-mono-num text-[10px] font-bold text-white">
+                    <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#2B1B6F] px-1 font-mono-num text-[10px] font-bold text-white">
                       {unreadMsgCount}
                     </span>
                   )}
@@ -606,7 +639,7 @@ export function AppShell({
                           setMsgOpen(false);
                           onNavigate('messaging');
                         }}
-                        className="text-xs font-medium text-[#0B2545] hover:underline cursor-pointer"
+                        className="text-xs font-medium text-[#2B1B6F] hover:underline cursor-pointer"
                       >
                         Ouvrir
                       </button>
@@ -638,7 +671,7 @@ export function AppShell({
                               </div>
                             </div>
                             {c.unreadCount > 0 && (
-                              <span className="font-mono-num text-xs font-bold text-[#0F766E]">
+                              <span className="font-mono-num text-xs font-bold text-[#0F8A4B]">
                                 {c.unreadCount}
                               </span>
                             )}
@@ -662,7 +695,7 @@ export function AppShell({
                 }}
                 className="flex h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 text-left hover:bg-slate-50 cursor-pointer"
               >
-                <div className="flex h-7 w-7 items-center justify-center rounded-md bg-[#0B2545] text-xs font-bold text-white">
+                <div className="flex h-7 w-7 items-center justify-center rounded-md bg-[#2B1B6F] text-xs font-bold text-white">
                   {user.fullName
                     .split(' ')
                     .map((n) => n[0])
@@ -746,11 +779,11 @@ export function AppShell({
           >
             <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0F766E]/10 text-[#0F766E]">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0F8A4B]/10 text-[#0F8A4B]">
                   <Sparkles className="h-4 w-4" />
                 </div>
                 <div>
-                  <h3 className="font-display text-sm font-bold text-[#0B2545]">
+                  <h3 className="font-display text-sm font-bold text-[#2B1B6F]">
                     Assistant IA AYIH
                   </h3>
                   <p className="text-[11px] text-slate-500">
@@ -800,7 +833,7 @@ export function AppShell({
                   key={idx}
                   className={`rounded-xl p-3.5 text-xs leading-relaxed whitespace-pre-wrap ${
                     m.role === 'user'
-                      ? 'ml-8 bg-[#0B2545] text-white'
+                      ? 'ml-8 bg-[#2B1B6F] text-white'
                       : 'mr-4 border border-slate-200 bg-white text-slate-800'
                   }`}
                 >
@@ -820,7 +853,7 @@ export function AppShell({
                 value={aiPrompt}
                 onChange={(e) => setAiPrompt(e.target.value)}
                 placeholder="Votre demande à l’assistant..."
-                className="flex-1 h-10 rounded-lg border border-slate-200 px-3 text-xs focus:border-[#0B2545] focus:outline-none"
+                className="flex-1 h-10 rounded-lg border border-slate-200 px-3 text-xs focus:border-[#2B1B6F] focus:outline-none"
               />
               <Button type="submit" disabled={aiLoading || !aiPrompt.trim()}>
                 <Send className="h-3.5 w-3.5" />

@@ -172,7 +172,7 @@ export function MessagingPage({
                 type="button"
                 onClick={() => setActiveConvId(c.id)}
                 className={`flex w-full items-start justify-between p-3.5 text-left cursor-pointer ${
-                  activeConvId === c.id ? 'bg-[#0B2545]/5' : 'hover:bg-slate-50'
+                  activeConvId === c.id ? 'bg-[#2B1B6F]/5' : 'hover:bg-slate-50'
                 }`}
               >
                 <div className="min-w-0">
@@ -182,7 +182,7 @@ export function MessagingPage({
                   </div>
                 </div>
                 {c.unreadCount > 0 && (
-                  <span className="font-mono-num text-xs font-bold text-[#0F766E]">
+                  <span className="font-mono-num text-xs font-bold text-[#0F8A4B]">
                     {c.unreadCount}
                   </span>
                 )}
@@ -196,7 +196,7 @@ export function MessagingPage({
         {activeConv ? (
           <>
             <div className="border-b border-slate-200 px-5 py-3.5">
-              <div className="font-display text-sm font-bold text-[#0B2545]">{activeConv.title}</div>
+              <div className="font-display text-sm font-bold text-[#2B1B6F]">{activeConv.title}</div>
               <div className="text-[11px] text-slate-500">
                 {activeConv.isGroup ? 'Conversation de groupe' : 'Conversation individuelle'}
               </div>
@@ -209,12 +209,12 @@ export function MessagingPage({
                     <div
                       className={`max-w-[78%] rounded-xl px-4 py-2.5 text-xs ${
                         mine
-                          ? 'bg-[#0B2545] text-white'
+                          ? 'bg-[#2B1B6F] text-white'
                           : 'border border-slate-200 bg-white text-slate-800'
                       }`}
                     >
                       {!mine && (
-                        <div className="font-semibold text-[#0F766E] mb-0.5">{m.senderName}</div>
+                        <div className="font-semibold text-[#0F8A4B] mb-0.5">{m.senderName}</div>
                       )}
                       {m.content && <p className="whitespace-pre-wrap leading-relaxed">{m.content}</p>}
                       {m.attachment && (
@@ -231,7 +231,7 @@ export function MessagingPage({
                           className={`mt-2 inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11px] cursor-pointer ${
                             mine
                               ? 'border-white/25 bg-white/10 text-white'
-                              : 'border-slate-200 bg-slate-50 text-[#0B2545]'
+                              : 'border-slate-200 bg-slate-50 text-[#2B1B6F]'
                           }`}
                         >
                           <Paperclip className="h-3 w-3" />
@@ -261,7 +261,7 @@ export function MessagingPage({
                 value={msgText}
                 onChange={(e) => setMsgText(e.target.value)}
                 placeholder={msgFile ? `Pièce jointe : ${msgFile.name}` : 'Écrire un message...'}
-                className="flex-1 h-10 rounded-lg border border-slate-200 px-3 text-xs focus:border-[#0B2545] focus:outline-none"
+                className="flex-1 h-10 rounded-lg border border-slate-200 px-3 text-xs focus:border-[#2B1B6F] focus:outline-none"
               />
               <Button type="submit">
                 <Send className="h-4 w-4" />
@@ -372,7 +372,7 @@ export function NotificationsPage({
               }`}
             >
               <div>
-                <div className="text-xs font-bold text-[#0B2545]">{n.title}</div>
+                <div className="text-xs font-bold text-[#2B1B6F]">{n.title}</div>
                 <p className="mt-0.5 text-xs text-slate-600">{n.message}</p>
                 <div className="mt-1 text-[11px] text-slate-400 tabular-nums">
                   {formatDateFr(n.createdAt)} · {n.category}
@@ -492,7 +492,7 @@ export function SharedDocumentsPage({
             onClick={() => setShowArchived((s) => !s)}
             className={`h-10 rounded-lg border px-3 text-xs font-medium cursor-pointer ${
               showArchived
-                ? 'border-[#0B2545] bg-[#0B2545] text-white'
+                ? 'border-[#2B1B6F] bg-[#2B1B6F] text-white'
                 : 'border-slate-200 bg-white text-slate-700'
             }`}
           >
@@ -519,10 +519,10 @@ export function SharedDocumentsPage({
           {visible.map((d) => (
             <div key={d.id} className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">
               <div>
-                <div className="text-[11px] font-medium text-[#0F766E]">
+                <div className="text-[11px] font-medium text-[#0F8A4B]">
                   {d.folder} · {formatFileSize(d.size)}
                 </div>
-                <h3 className="mt-1 font-display text-sm font-bold text-[#0B2545]">{d.title}</h3>
+                <h3 className="mt-1 font-display text-sm font-bold text-[#2B1B6F]">{d.title}</h3>
                 <div className="mt-1 text-[11px] text-slate-500">
                   Par {d.ownerName} · {formatDateFr(d.createdAt)}
                 </div>
@@ -666,8 +666,8 @@ export function UsefulLinksPage({ user }: { user: PublicUser }) {
         {links.map((l) => (
           <div key={l.id} className="rounded-xl border border-slate-200 bg-white p-5 flex flex-col justify-between">
             <div>
-              <div className="text-[11px] font-semibold text-[#0F766E]">{l.category}</div>
-              <h3 className="mt-1 font-display text-sm font-bold text-[#0B2545]">{l.title}</h3>
+              <div className="text-[11px] font-semibold text-[#0F8A4B]">{l.category}</div>
+              <h3 className="mt-1 font-display text-sm font-bold text-[#2B1B6F]">{l.title}</h3>
               <p className="mt-1 text-xs text-slate-500">{l.description}</p>
             </div>
             <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
@@ -675,7 +675,7 @@ export function UsefulLinksPage({ user }: { user: PublicUser }) {
                 href={l.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B2545] hover:underline"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2B1B6F] hover:underline"
               >
                 <Link2 className="h-3.5 w-3.5" />
                 Ouvrir le lien
@@ -771,7 +771,7 @@ export function ProfilePage({
     <div className="grid gap-6 lg:grid-cols-2">
       {initialMode === 'profile' && (
         <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-4">
-          <h3 className="font-display text-base font-bold text-[#0B2545]">
+          <h3 className="font-display text-base font-bold text-[#2B1B6F]">
             Informations du compte collaborateur
           </h3>
           <div className="divide-y divide-slate-100 text-xs">
@@ -794,7 +794,7 @@ export function ProfilePage({
       )}
 
       <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-4">
-        <h3 className="font-display text-base font-bold text-[#0B2545]">
+        <h3 className="font-display text-base font-bold text-[#2B1B6F]">
           Changer mon mot de passe
         </h3>
         {msg && (
