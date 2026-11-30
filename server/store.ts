@@ -604,6 +604,8 @@ function createInitialDatabase(): PlatformDatabase {
 }
 
 let cachedDb: PlatformDatabase | null = null;
+let persistenceQueue: Promise<void> = Promise.resolve();
+let persistenceError: Error | null = null;
 
 export function getDb(): PlatformDatabase {
   ensureDirs();
@@ -633,6 +635,70 @@ export function saveDb(db: PlatformDatabase): void {
   const tmpFile = DB_FILE + '.tmp';
   fs.writeFileSync(tmpFile, JSON.stringify(db, null, 2), 'utf8');
   fs.renameSync(tmpFile, DB_FILE);
+
+  const supabase = getSupabaseAdmin();
+  if (supabase) {
+    const snapshot = JSON.parse(JSON.stringify(db)) as PlatformDatabase;
+    for (const user of snapshot.users) {
+      delete (user as Partial<typeof user>).passwordHash;
+      delete (user as Partial<typeof user>).passwordSalt;
+    }
+
+    persistenceQueue = persistenceQueue
+      .then(async () => {
+        const { error } = await supabase
+          .from('platform_state')
+          .upsert({ id: 'primary', state: snapshot, updated_at: new Date().toISOString() });
+        if (error) {
+          throw new Error(`Échec de la sauvegarde Supabase : ${error.message}`);
+        }
+        persistenceError = null;
+      })
+      .catch((err: unknown) => {
+        persistenceError = err instanceof Error ? err : new Error(String(err));
+        console.error(persistenceError.message);
+      });
+  }
+}
+
+export async function waitForDbPersistence(): Promise<void> {
+  await persistenceQueue;
+  if (persistenceError) {
+    throw persistenceError;
+  }
+}
+
+export async function initializeDb(): Promise<void> {
+  const supabase = getSupabaseAdmin();
+  if (!supabase) {
+    getDb();
+    return;
+  }
+
+  const { data, error } = await supabase
+    .from('platform_state')
+    .select('state')
+    .eq('id', 'primary')
+    .maybeSingle();
+  if (error) {
+    throw new Error(`Impossible de charger les données Supabase (vérifiez la migration) : ${error.message}`);
+  }
+
+  if (data?.state) {
+    const restored = data.state as PlatformDatabase;
+    for (const user of restored.users) {
+      user.passwordHash = '';
+      user.passwordSalt = '';
+    }
+    cachedDb = restored;
+    ensureDirs();
+    fs.writeFileSync(DB_FILE, JSON.stringify(restored, null, 2), 'utf8');
+    return;
+  }
+
+  const initial = getDb();
+  saveDb(initial);
+  await waitForDbPersistence();
 }
 
 export function addAuditLog(
@@ -710,9 +776,12 @@ export async function saveUploadedFile(params: {
 
   const supabase = getSupabaseAdmin();
   if (supabase && isSupabaseConfigured()) {
-    await supabase.storage
+    const { error } = await supabase.storage
       .from('ayih-private-documents')
       .upload(storageKey, buffer, { contentType: params.mimeType, upsert: false });
+    if (error) {
+      throw new Error(`Échec du dépôt du fichier dans Supabase Storage : ${error.message}`);
+    }
   }
 
   const resolvedPath = path.resolve(UPLOADS_DIR, storageKey);

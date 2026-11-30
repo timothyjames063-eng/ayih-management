@@ -10,10 +10,12 @@ import {
   COMMON_MODULE_KEYS,
   getDb,
   HR_MODULE_KEYS,
+  initializeDb,
   pushNotification,
   readStoredFileBuffer,
   saveDb,
   saveUploadedFile,
+  waitForDbPersistence,
 } from './server/store.ts';
 import {
   AuthenticatedRequest,
@@ -28,7 +30,13 @@ import {
   userHasPermission,
   verifyPassword,
 } from './server/auth.ts';
-import { getSupabaseAdmin, isSupabaseConfigured } from './server/supabase.ts';
+import {
+  createSupabaseAccount,
+  getSupabasePublic,
+  isSupabaseConfigured,
+  syncSupabaseAccount,
+  updateSupabasePassword,
+} from './server/supabase.ts';
 import {
   analyzeApplicationWithAi,
   generateHrSynthesis,
@@ -58,9 +66,28 @@ import {
 const PORT = 3000;
 
 async function startServer() {
+  await initializeDb();
   const app = express();
   app.set('trust proxy', 1);
   app.use(express.json({ limit: '25mb' }));
+  app.use((_req, res, next) => {
+    const sendJson = res.json.bind(res);
+    res.json = ((body: unknown) => {
+      void waitForDbPersistence()
+        .then(() => sendJson(body))
+        .catch((err: unknown) => {
+          console.error('Réponse suspendue : données non confirmées dans Supabase.', err);
+          if (!res.headersSent) {
+            res.status(503);
+            sendJson({
+              error: err instanceof Error ? err.message : 'Échec de la persistance dans Supabase.',
+            });
+          }
+        });
+      return res;
+    }) as typeof res.json;
+    next();
+  });
 
   // --------------------------------------------------------------------------
   // HEALTH & BOOTSTRAP STATUS
@@ -146,27 +173,17 @@ async function startServer() {
       updatedAt: now,
     };
 
+    try {
+      adminUser.id = await createSupabaseAccount(adminUser, String(password));
+    } catch (err) {
+      res.status(502).json({
+        error: err instanceof Error ? err.message : 'Impossible de créer le compte dans Supabase.',
+      });
+      return;
+    }
+
     db.users.push(adminUser);
     adminDept.headUserId = adminUser.id;
-
-    // Optional mirror into Supabase Auth if configured
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      try {
-        await supabase.auth.admin.createUser({
-          email: adminUser.email,
-          password: String(password),
-          email_confirm: true,
-          user_metadata: {
-            full_name: adminUser.fullName,
-            username: adminUser.username,
-            is_master_admin: true,
-          },
-        });
-      } catch {
-        // Continue cleanly even if Supabase Auth already contains email
-      }
-    }
 
     addAuditLog(db, {
       actorId: adminUser.id,
@@ -180,6 +197,14 @@ async function startServer() {
     });
 
     saveDb(db);
+    try {
+      await waitForDbPersistence();
+    } catch (err) {
+      res.status(503).json({
+        error: err instanceof Error ? err.message : 'Impossible de sauvegarder les données dans Supabase.',
+      });
+      return;
+    }
     const token = signSessionToken(adminUser.id, 'full');
     res.status(201).json({
       token,
@@ -214,7 +239,28 @@ async function startServer() {
       return;
     }
 
-    const valid = verifyPassword(String(password), user.passwordHash, user.passwordSalt);
+    let valid = false;
+    if (isSupabaseConfigured()) {
+      const supabase = getSupabasePublic();
+      if (!supabase) {
+        res.status(503).json({ error: 'SUPABASE_ANON_KEY est requis pour vérifier les identifiants.' });
+        return;
+      }
+      try {
+        const { error } = await supabase.auth.signInWithPassword({
+          email: user.email,
+          password: String(password),
+        });
+        valid = !error;
+      } catch (err) {
+        res.status(502).json({
+          error: err instanceof Error ? err.message : 'Impossible de vérifier les identifiants avec Supabase.',
+        });
+        return;
+      }
+    } else {
+      valid = verifyPassword(String(password), user.passwordHash, user.passwordSalt);
+    }
     if (!valid) {
       const db = getDb();
       addAuditLog(db, {
@@ -297,6 +343,16 @@ async function startServer() {
     }
 
     const { hash, salt } = hashPassword(String(newPassword));
+    if (isSupabaseConfigured()) {
+      try {
+        await updateSupabasePassword(user.id, String(newPassword));
+      } catch (err) {
+        res.status(502).json({
+          error: err instanceof Error ? err.message : 'Impossible de mettre à jour le mot de passe Supabase.',
+        });
+        return;
+      }
+    }
     user.passwordHash = hash;
     user.passwordSalt = salt;
     user.mustChangePassword = false;
@@ -312,6 +368,16 @@ async function startServer() {
       details: 'Mot de passe provisoire remplacé ; session provisoire fermée.',
       severity: 'security',
     });
+    if (isSupabaseConfigured()) {
+      try {
+        await syncSupabaseAccount(user);
+      } catch (err) {
+        res.status(502).json({
+          error: err instanceof Error ? err.message : 'Impossible de synchroniser le profil Supabase.',
+        });
+        return;
+      }
+    }
     saveDb(db);
 
     res.json({
@@ -321,7 +387,7 @@ async function startServer() {
     });
   });
 
-  app.post('/api/auth/change-password', requireAuth(), (req: AuthenticatedRequest, res) => {
+  app.post('/api/auth/change-password', requireAuth(), async (req: AuthenticatedRequest, res) => {
     const { currentPassword, newPassword, confirmPassword } = req.body || {};
     if (!currentPassword || !newPassword || String(newPassword).length < 8) {
       res.status(400).json({ error: 'Mot de passe actuel et nouveau mot de passe (8 caractères min.) requis.' });
@@ -333,11 +399,47 @@ async function startServer() {
     }
     const db = getDb();
     const user = db.users.find((u) => u.id === req.user!.id);
-    if (!user || !verifyPassword(String(currentPassword), user.passwordHash, user.passwordSalt)) {
+    if (!user) {
+      res.status(400).json({ error: 'Le mot de passe actuel est incorrect.' });
+      return;
+    }
+    let currentPasswordValid = false;
+    if (isSupabaseConfigured()) {
+      const supabase = getSupabasePublic();
+      if (!supabase) {
+        res.status(503).json({ error: 'SUPABASE_ANON_KEY est requis pour vérifier le mot de passe actuel.' });
+        return;
+      }
+      try {
+        const { error } = await supabase.auth.signInWithPassword({
+          email: user.email,
+          password: String(currentPassword),
+        });
+        currentPasswordValid = !error;
+      } catch (err) {
+        res.status(502).json({
+          error: err instanceof Error ? err.message : 'Impossible de vérifier le mot de passe avec Supabase.',
+        });
+        return;
+      }
+    } else {
+      currentPasswordValid = verifyPassword(String(currentPassword), user.passwordHash, user.passwordSalt);
+    }
+    if (!currentPasswordValid) {
       res.status(400).json({ error: 'Le mot de passe actuel est incorrect.' });
       return;
     }
     const { hash, salt } = hashPassword(String(newPassword));
+    if (isSupabaseConfigured()) {
+      try {
+        await updateSupabasePassword(user.id, String(newPassword));
+      } catch (err) {
+        res.status(502).json({
+          error: err instanceof Error ? err.message : 'Impossible de mettre à jour le mot de passe Supabase.',
+        });
+        return;
+      }
+    }
     user.passwordHash = hash;
     user.passwordSalt = salt;
     user.updatedAt = new Date().toISOString();
@@ -351,6 +453,16 @@ async function startServer() {
       details: 'Mot de passe mis à jour depuis le profil utilisateur.',
       severity: 'security',
     });
+    if (isSupabaseConfigured()) {
+      try {
+        await syncSupabaseAccount(user);
+      } catch (err) {
+        res.status(502).json({
+          error: err instanceof Error ? err.message : 'Impossible de synchroniser le profil Supabase.',
+        });
+        return;
+      }
+    }
     saveDb(db);
     res.json({ success: true });
   });
@@ -719,18 +831,13 @@ async function startServer() {
       updatedAt: now,
     };
 
-    const supabase = getSupabaseAdmin();
-    if (supabase) {
-      try {
-        await supabase.auth.admin.createUser({
-          email: newUser.email,
-          password: String(temporaryPassword),
-          email_confirm: true,
-          user_metadata: { full_name: newUser.fullName, username: newUser.username },
-        });
-      } catch {
-        // Ignore if user already provisioned in Supabase Auth
-      }
+    try {
+      newUser.id = await createSupabaseAccount(newUser, String(temporaryPassword));
+    } catch (err) {
+      res.status(502).json({
+        error: err instanceof Error ? err.message : 'Impossible de créer le compte dans Supabase.',
+      });
+      return;
     }
 
     db.users.push(newUser);
@@ -745,10 +852,18 @@ async function startServer() {
       severity: 'security',
     });
     saveDb(db);
+    try {
+      await waitForDbPersistence();
+    } catch (err) {
+      res.status(503).json({
+        error: err instanceof Error ? err.message : 'Impossible de sauvegarder les données dans Supabase.',
+      });
+      return;
+    }
     res.status(201).json(toPublicUser(newUser));
   });
 
-  app.patch('/api/admin/users/:id', requireAuth(), requirePermission('admin_users', 'edit'), (req: AuthenticatedRequest, res) => {
+  app.patch('/api/admin/users/:id', requireAuth(), requirePermission('admin_users', 'edit'), async (req: AuthenticatedRequest, res) => {
     const db = getDb();
     const user = db.users.find((u) => u.id === req.params.id);
     if (!user) {
@@ -783,6 +898,17 @@ async function startServer() {
     if (typeof aiEnabled === 'boolean') user.aiEnabled = aiEnabled;
     user.updatedAt = new Date().toISOString();
 
+    if (isSupabaseConfigured()) {
+      try {
+        await syncSupabaseAccount(user);
+      } catch (err) {
+        res.status(502).json({
+          error: err instanceof Error ? err.message : 'Impossible de synchroniser le compte Supabase.',
+        });
+        return;
+      }
+    }
+
     addAuditLog(db, {
       actorId: req.user!.id,
       actorName: req.user!.fullName,
@@ -797,7 +923,7 @@ async function startServer() {
     res.json(toPublicUser(user));
   });
 
-  app.post('/api/admin/users/:id/reset-password', requireAuth(), requirePermission('admin_users', 'edit'), (req: AuthenticatedRequest, res) => {
+  app.post('/api/admin/users/:id/reset-password', requireAuth(), requirePermission('admin_users', 'edit'), async (req: AuthenticatedRequest, res) => {
     const db = getDb();
     const user = db.users.find((u) => u.id === req.params.id);
     if (!user) {
@@ -808,6 +934,16 @@ async function startServer() {
     if (!temporaryPassword || String(temporaryPassword).length < 8) {
       res.status(400).json({ error: 'Un mot de passe provisoire d’au moins 8 caractères est requis.' });
       return;
+    }
+    if (isSupabaseConfigured()) {
+      try {
+        await updateSupabasePassword(user.id, String(temporaryPassword));
+      } catch (err) {
+        res.status(502).json({
+          error: err instanceof Error ? err.message : 'Impossible de réinitialiser le mot de passe Supabase.',
+        });
+        return;
+      }
     }
     const { hash, salt } = hashPassword(String(temporaryPassword));
     user.passwordHash = hash;
