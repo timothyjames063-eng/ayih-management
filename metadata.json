@@ -1,0 +1,8 @@
+{
+  "name": "AYIH MANAGEMENT",
+  "description": "Plateforme SaaS institutionnelle de gestion organisationnelle, administrative, RH et opérationnelle pour The African Youth Impact Hub (AYIH).",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

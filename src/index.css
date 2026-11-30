@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --ayih-navy: #0B2545;
+    --ayih-navy-light: #133B6D;
+    --ayih-teal: #0F766E;
+    --ayih-canvas: #F8FAFC;
+    --ayih-surface: #FFFFFF;
+    --ayih-border: #E2E8F0;
+    --ayih-ink: #0F172A;
+    --ayih-muted: #64748B;
+  }
+
+  html,
+  body {
+    font-family: 'Raleway', 'Century Gothic', 'Questrial', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--ayih-canvas);
+    color: var(--ayih-ink);
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-family: 'Century Gothic', 'Questrial', 'Raleway', sans-serif;
+    letter-spacing: -0.015em;
+  }
+
+  .font-mono-num {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}

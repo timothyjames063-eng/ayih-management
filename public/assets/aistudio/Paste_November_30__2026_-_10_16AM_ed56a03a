@@ -1,0 +1,1260 @@
+# CAHIER DES CHARGES FONCTIONNEL ET TECHNIQUE
+# AYIH MANAGEMENT
+
+**Plateforme SaaS de gestion organisationnelle, administrative et opérationnelle**
+
+**Date :** 30 novembre 2026  
+**Organisation :** The African Youth Impact Hub (AYIH)
+
+---
+
+# 1. PRÉSENTATION DU PROJET
+
+## 1.1. Contexte
+
+AYIH MANAGEMENT est une plateforme SaaS destinée à centraliser et faciliter la gestion administrative, humaine et opérationnelle de The African Youth Impact Hub (AYIH).
+
+La plateforme permettra aux collaborateurs d'accéder à un espace de travail adapté à leur département, leur fonction et leurs responsabilités.
+
+Elle reposera sur une architecture modulaire, une administration centralisée, une gestion différenciée des accès, une base de données centralisée et une intelligence artificielle intégrée.
+
+## 1.2. Objectif général
+
+Développer un environnement numérique unique permettant de gérer les utilisateurs, les ressources humaines, les activités administratives et les différents départements de l'organisation.
+
+## 1.3. Principes fondamentaux
+
+- Une authentification centralisée.
+- Un administrateur principal unique.
+- Des départements indépendants et interconnectés.
+- Des accès configurables par utilisateur.
+- Des tableaux de bord personnalisés.
+- Une base de données centralisée.
+- Des opérations interconnectées.
+- Une intelligence artificielle transversale.
+- Une traçabilité des opérations.
+- Une architecture évolutive.
+- Une interface responsive sur ordinateur, tablette et téléphone.
+- Une intégration technique réelle de tous les services utilisés.
+
+---
+
+# 2. ARCHITECTURE GÉNÉRALE
+
+La plateforme sera organisée autour de trois composantes :
+
+1. Administration principale.
+2. Espaces de travail départementaux.
+3. Services communs.
+
+L'intelligence artificielle constituera une fonctionnalité transversale accessible selon les autorisations.
+
+## 2.1. Espaces départementaux
+
+La plateforme devra permettre de créer et gérer différents départements :
+
+- Ressources humaines.
+- Comptabilité et finances.
+- Programmes.
+- Partenariats.
+- Communication et marketing.
+- Transformation digitale.
+- Autres départements à intégrer ultérieurement.
+
+Chaque département disposera de ses propres modules, opérations et tableaux de bord.
+
+L'architecture devra permettre l'ajout de nouveaux départements sans nécessiter une reconstruction complète de l'application.
+
+---
+
+# 3. AUTHENTIFICATION ET GESTION DES UTILISATEURS
+
+## 3.1. Connexion
+
+L'interface de connexion comportera :
+
+- Logo institutionnel.
+- Identifiant ou adresse e-mail.
+- Mot de passe.
+- Affichage ou masquage du mot de passe.
+- Bouton de connexion.
+- Mot de passe oublié.
+
+L'authentification sera assurée par Supabase Auth.
+
+La connexion devra accepter l'identifiant utilisateur ou l'adresse e-mail. Si Supabase Auth nécessite une adresse e-mail, prévoir une résolution sécurisée de l'identifiant vers l'adresse associée au compte.
+
+## 3.2. Création des comptes
+
+L'administrateur principal sera chargé de créer les comptes utilisateurs.
+
+Il devra pouvoir renseigner :
+
+- Nom et prénoms.
+- Adresse e-mail.
+- Identifiant utilisateur.
+- Département.
+- Fonction.
+- Rôle.
+- Statut du compte.
+- Modules accessibles.
+- Autorisations opérationnelles.
+
+Un mot de passe provisoire pourra être généré lors de la création du compte.
+
+La création des utilisateurs devra être effectuée de manière sécurisée, côté serveur, avec les mécanismes administratifs appropriés de Supabase Auth.
+
+## 3.3. Première connexion
+
+Lors de la première connexion :
+
+1. Vérification des identifiants.
+2. Identification du mot de passe provisoire.
+3. Obligation de définir un nouveau mot de passe.
+4. Confirmation du nouveau mot de passe.
+5. Enregistrement sécurisé.
+6. Fermeture de la session provisoire.
+7. Nouvelle connexion avec les identifiants définitifs.
+8. Redirection vers le tableau de bord correspondant au département.
+
+## 3.4. Gestion des comptes
+
+- Création.
+- Modification.
+- Suspension.
+- Réactivation.
+- Désactivation.
+- Réinitialisation des accès.
+- Changement de département.
+- Modification des autorisations.
+- Consultation de l'historique.
+
+---
+
+# 4. ADMINISTRATION PRINCIPALE
+
+L'administration principale constitue le centre de contrôle de toute la plateforme.
+
+## 4.1. Tableau de bord administratif
+
+Il présentera :
+
+- Nombre d'utilisateurs.
+- Comptes actifs et suspendus.
+- Répartition des utilisateurs par département.
+- Départements actifs.
+- Activités récentes.
+- Alertes.
+- Événements de sécurité.
+
+## 4.2. Modules administratifs
+
+### A. Utilisateurs
+
+- Créer et gérer les comptes.
+- Consulter les profils.
+- Attribuer les départements.
+- Définir les fonctions et rôles.
+- Activer ou suspendre les comptes.
+
+### B. Départements
+
+- Créer.
+- Modifier.
+- Activer ou désactiver.
+- Définir les responsables.
+- Associer les modules.
+
+### C. Rôles
+
+- Créer des rôles.
+- Modifier les rôles.
+- Définir des modèles d'accès.
+- Attribuer les rôles aux utilisateurs.
+
+### D. Gestion des accès
+
+Deux niveaux de configuration doivent être clairement distingués.
+
+**Niveau 1 : accès aux modules**
+
+L'administrateur détermine les modules auxquels chaque utilisateur peut accéder.
+
+Exemple : un utilisateur du département RH peut avoir accès à Membres et Recrutement, sans nécessairement avoir accès à Intégration, Contrats, Congés, Évaluations, Formation ou Rapports RH.
+
+**Niveau 2 : autorisations opérationnelles**
+
+À l'intérieur des modules autorisés, l'administrateur définit les actions possibles :
+
+- Consulter.
+- Ajouter.
+- Modifier.
+- Supprimer.
+- Valider.
+- Rejeter.
+- Exporter.
+- Télécharger.
+- Partager.
+
+Les rôles serviront de modèles, mais les accès pourront être personnalisés individuellement.
+
+L'accès à un module et les autorisations d'opérations ne devront jamais être confondus.
+
+### E. Journaux d'activité
+
+Historique des connexions, modifications, créations, suppressions, validations et changements de permissions.
+
+---
+
+# 5. INTERFACE GÉNÉRALE ET EXPÉRIENCE UTILISATEUR
+
+## 5.1. Organisation générale
+
+L'interface comportera deux zones principales :
+
+- Une barre latérale à gauche.
+- Une zone de travail à droite.
+
+L'ensemble devra être moderne, professionnel, cohérent, fluide et facile à utiliser.
+
+## 5.2. Barre latérale gauche
+
+Ordre des éléments :
+
+1. Logo de l'organisation.
+2. Tableau de bord.
+3. Messagerie.
+4. Notifications.
+5. Partage de documents.
+6. Espace départemental et ses modules.
+7. Liens utiles en bas de la barre.
+
+Les modules seront affichés selon les autorisations de l'utilisateur.
+
+La barre latérale devra pouvoir être réduite ou développée sur ordinateur. Sur téléphone, elle devra être accessible par un menu adapté et ne pas occuper inutilement l'espace de travail.
+
+## 5.3. Zone de travail droite
+
+La zone de travail comportera une barre supérieure et un espace de contenu.
+
+**À gauche de la barre supérieure :**
+
+- Titre de la page.
+
+**À droite de la barre supérieure :**
+
+1. Date.
+2. Département.
+3. Icône Notifications.
+4. Icône Messagerie.
+5. Profil utilisateur.
+
+Le contenu de chaque page sera affiché sous cette barre.
+
+## 5.4. Tableau de bord
+
+Le tableau de bord commun sera personnalisé selon le département de l'utilisateur.
+
+Exemples :
+
+- Tableau de bord RH.
+- Tableau de bord Comptabilité.
+- Tableau de bord Programmes.
+- Tableau de bord Partenariats.
+
+Il ne faudra pas créer un deuxième tableau de bord dans le menu départemental.
+
+## 5.5. Profil utilisateur
+
+Le menu affichera :
+
+- Nom et prénoms.
+- Identifiant.
+- Adresse e-mail.
+- Département.
+- Fonction.
+- Rôle.
+- Mon profil.
+- Changer de mot de passe.
+- Se déconnecter.
+
+Les menus contextuels devront se fermer automatiquement lorsqu'on clique ailleurs.
+
+## 5.6. Notifications
+
+Le clic sur l'icône ouvre un panneau contextuel.
+
+Fonctionnalités :
+
+- Consulter les dernières notifications.
+- Identifier les notifications non lues.
+- Marquer une notification comme lue.
+- Ouvrir une notification.
+- Accéder directement à l'opération concernée.
+- Consulter toutes les notifications.
+
+Le clic sur l'icône ne devra pas rediriger automatiquement vers la page complète des notifications.
+
+## 5.7. Messagerie
+
+Le clic sur l'icône ouvre un accès rapide à la messagerie.
+
+Fonctionnalités :
+
+- Conversations individuelles.
+- Conversations de groupe.
+- Envoi de messages.
+- Partage de fichiers.
+- Historique.
+- Recherche.
+- Indicateur de messages non lus.
+
+## 5.8. Partage de documents
+
+- Dépôt.
+- Classement.
+- Partage.
+- Téléchargement.
+- Gestion des autorisations.
+- Historique.
+- Archivage.
+
+## 5.9. Liens utiles
+
+Gestion des liens institutionnels et outils externes utilisés par les collaborateurs.
+
+---
+
+# 6. ESPACE RESSOURCES HUMAINES
+
+L'espace RH comprendra exactement huit modules :
+
+1. Membres.
+2. Recrutement.
+3. Intégration.
+4. Contrats & engagements.
+5. Congés & absences.
+6. Évaluations.
+7. Formation & développement.
+8. Rapports RH.
+
+Le tableau de bord RH sera accessible depuis la navigation commune et ne constituera pas un neuvième module.
+
+## 6.1. MEMBRES
+
+Objectif : centraliser les informations relatives aux personnes engagées dans l'organisation.
+
+Fonctionnalités :
+
+- Liste des membres.
+- Enregistrement manuel.
+- Fiches individuelles.
+- Modification des informations.
+- Gestion des statuts.
+- Consultation des documents.
+- Historique.
+- Exportation.
+- Archivage.
+- Réactivation.
+
+Informations :
+
+- Identité.
+- Coordonnées.
+- Fonction.
+- Département.
+- Type d'engagement.
+- Date d'entrée.
+- Responsable.
+- Statut.
+- Documents administratifs.
+
+La création manuelle d'un membre devra être possible sans passer par un recrutement.
+
+Un membre pourra être associé à un compte utilisateur sans que les deux notions soient confondues. La création d'une fiche membre ne devra donc pas créer automatiquement un compte de connexion.
+
+## 6.2. RECRUTEMENT
+
+Objectif : assurer la gestion complète des campagnes de recrutement, de leur création à leur clôture.
+
+**Organisation du module :**
+
+A. Vue d'ensemble du recrutement.  
+B. Gestion des campagnes.  
+C. Candidatures.  
+D. Importations.  
+E. Présélection.  
+F. Entretiens et évaluations.  
+G. Résultats et sélection.  
+H. Archives.
+
+### A. Gestion des campagnes
+
+Création et configuration des campagnes :
+
+- Intitulé.
+- Référence.
+- Présentation.
+- Objectifs.
+- Postes ou domaines.
+- Nombre de places éventuel.
+- Missions.
+- Responsabilités.
+- Profil recherché.
+- Qualifications.
+- Compétences.
+- Conditions d'éligibilité.
+- Pièces à fournir.
+- Dates d'ouverture et de clôture.
+- Responsable.
+
+Opérations :
+
+- Créer.
+- Modifier.
+- Dupliquer.
+- Prévisualiser.
+- Publier.
+- Suspendre.
+- Réouvrir.
+- Clôturer.
+- Archiver.
+
+Chaque campagne devra disposer d'un suivi de son statut, de ses dates, du nombre de candidatures, des dossiers complets et incomplets, de la présélection, des entretiens et des résultats.
+
+### B. Génération des appels à candidatures
+
+La plateforme devra disposer d'un système de modèles de documents institutionnels.
+
+L'utilisateur RH autorisé pourra :
+
+- Importer un papier à en-tête officiel.
+- Importer un modèle Word.
+- Configurer le logo et les coordonnées.
+- Définir les éléments de présentation.
+- Créer plusieurs modèles.
+- Sélectionner un modèle pour une campagne.
+
+Les informations saisies dans la campagne devront être automatiquement intégrées au document.
+
+Formats d'exportation :
+
+- Word modifiable (.docx).
+- PDF (.pdf).
+
+Le document devra conserver la présentation institutionnelle, le papier à en-tête et la mise en page prévue.
+
+Il ne sera pas nécessaire de ressaisir manuellement le contenu dans un autre logiciel.
+
+### C. Publication
+
+Chaque campagne pourra disposer d'une page publique et d'un lien unique.
+
+Fonctionnalités :
+
+- Générer le lien.
+- Prévisualiser la page.
+- Publier.
+- Copier le lien.
+- Partager.
+- Suspendre les candidatures.
+- Clôturer les candidatures.
+
+### D. Formulaire de candidature
+
+Le formulaire sera personnalisable pour chaque campagne.
+
+Champs possibles :
+
+- Identité.
+- Coordonnées.
+- Poste ou domaine.
+- Formation.
+- Expérience.
+- Motivation.
+- Compétences.
+- CV.
+- Lettre de motivation.
+- Pièces complémentaires.
+
+Chaque candidature recevra une référence unique.
+
+### E. Gestion des candidatures
+
+Sources :
+
+- Formulaire public.
+- Importation Excel (.xlsx).
+- Importation CSV.
+- Saisie manuelle.
+
+Fonctionnalités :
+
+- Liste des candidatures.
+- Fiches individuelles.
+- Recherche.
+- Filtres.
+- Gestion des pièces jointes.
+- Détection des doublons.
+- Vérification des dossiers.
+- Historique du traitement.
+
+Les importations devront comporter une prévisualisation, une correspondance des colonnes, une validation et un rapport d'importation.
+
+Le système devra pouvoir traiter des fichiers de tailles et de nombres de candidatures variables, sans être limité à un volume prédéfini.
+
+### F. Présélection
+
+- Définition des critères.
+- Pondération des critères.
+- Affectation des évaluateurs.
+- Analyse des dossiers.
+- Notation.
+- Commentaires.
+- Comparaison.
+- Classement.
+- Synthèse.
+
+**Assistance IA :**
+
+- Extraction des CV.
+- Analyse des motivations.
+- Identification des compétences.
+- Comparaison avec les critères.
+- Synthèse des candidatures.
+- Proposition de classement.
+
+L'IA ne prendra pas seule les décisions de sélection. La validation finale restera humaine.
+
+### G. Entretiens et évaluations
+
+- Programmation.
+- Convocations.
+- Affectation des évaluateurs.
+- Grilles d'entretien.
+- Notes.
+- Commentaires.
+- Synthèses.
+- Décisions.
+
+### H. Résultats et sélection
+
+- Liste des candidats retenus.
+- Liste d'attente.
+- Liste des candidats non retenus.
+- Validation des résultats.
+- Génération des lettres.
+- Notifications.
+- Transfert des candidats retenus vers l'intégration.
+
+### I. Archives
+
+Conservation des campagnes clôturées, candidatures, résultats, documents et historiques.
+
+## 6.3. INTÉGRATION
+
+Objectif : accompagner les personnes sélectionnées jusqu'à leur intégration effective.
+
+Fonctionnalités :
+
+- Récupération des candidats retenus.
+- Création des dossiers d'intégration.
+- Collecte des documents.
+- Affectation d'un responsable.
+- Programmation des activités.
+- Checklist d'intégration.
+- Suivi des étapes.
+- Évaluation post-intégration.
+- Validation finale.
+
+Les étapes pourront être personnalisées selon le type d'engagement.
+
+Une fois le parcours achevé et validé, le système proposera la création de la fiche membre à partir des informations existantes.
+
+## 6.4. CONTRATS & ENGAGEMENTS
+
+Fonctionnalités :
+
+- Modèles de contrats.
+- Création de contrats.
+- Génération Word et PDF.
+- Gestion des références.
+- Dates de début et de fin.
+- Suivi des signatures.
+- Renouvellements.
+- Avenants.
+- Alertes d'échéance.
+- Archivage.
+
+Types de documents :
+
+- Contrats de travail.
+- Contrats de volontariat.
+- Contrats de stage.
+- Lettres d'engagement.
+- Lettres de nomination.
+- Lettres de mission.
+- Avenants.
+
+Les documents seront liés aux fiches membres concernées.
+
+## 6.5. CONGÉS & ABSENCES
+
+Fonctionnalités :
+
+- Demandes de congés.
+- Autorisations d'absence.
+- Permissions.
+- Validation et rejet.
+- Circuits d'approbation.
+- Calendrier.
+- Soldes et droits lorsque applicables.
+- Justificatifs.
+- Historique.
+- Notifications.
+- Rapports.
+
+## 6.6. ÉVALUATIONS
+
+Fonctionnalités :
+
+- Création de campagnes d'évaluation.
+- Définition des critères.
+- Définition des objectifs.
+- Autoévaluation.
+- Évaluation par le responsable.
+- Notation.
+- Commentaires.
+- Synthèses.
+- Recommandations.
+- Plans d'amélioration.
+- Historique.
+
+## 6.7. FORMATION & DÉVELOPPEMENT
+
+Fonctionnalités :
+
+- Identification des besoins.
+- Plan de formation.
+- Catalogue.
+- Programmation des sessions.
+- Inscription des participants.
+- Suivi des présences.
+- Évaluation des formations.
+- Certificats.
+- Historique des compétences.
+
+## 6.8. RAPPORTS RH
+
+Fonctionnalités :
+
+- Rapports généraux.
+- Rapports membres.
+- Rapports recrutement.
+- Rapports intégration.
+- Rapports contrats.
+- Rapports congés.
+- Rapports évaluations.
+- Rapports formations.
+- Filtres.
+- Exportation Excel.
+- Exportation PDF.
+
+---
+
+# 7. INTERCONNEXION DES MODULES RH
+
+Tous les modules devront fonctionner avec des données partagées et des relations cohérentes.
+
+## 7.1. Parcours de recrutement et d'intégration
+
+Recrutement  
+→ Sélection définitive  
+→ Transfert vers Intégration  
+→ Constitution du dossier  
+→ Réalisation des étapes  
+→ Validation de l'intégration  
+→ Création de la fiche membre.
+
+## 7.2. Règle de création des membres
+
+Un candidat ne devra jamais devenir automatiquement membre à la suite d'une simple présélection ou sélection.
+
+La création comme membre interviendra après la finalisation et la validation de son intégration.
+
+L'ajout manuel restera disponible dans le module Membres.
+
+## 7.3. Synchronisation
+
+Les informations devront être réutilisées entre les modules.
+
+Exemples :
+
+- Un candidat retenu devient un dossier d'intégration.
+- Un dossier d'intégration validé peut devenir une fiche membre.
+- Un contrat est associé à un membre.
+- Un congé validé apparaît dans les informations RH concernées.
+- Une évaluation est associée à l'historique du membre.
+- Une formation terminée est enregistrée dans son parcours.
+
+Il faudra éviter les doubles saisies et conserver une seule source de référence pour chaque information.
+
+---
+
+# 8. INTELLIGENCE ARTIFICIELLE
+
+L'IA sera intégrée de manière transversale.
+
+## 8.1. Assistant central
+
+Accessible depuis les espaces autorisés.
+
+Fonctionnalités :
+
+- Assistance aux utilisateurs.
+- Recherche documentaire.
+- Synthèse.
+- Rédaction.
+- Analyse.
+- Préparation de rapports.
+- Aide aux opérations.
+
+## 8.2. Assistants spécialisés
+
+L'IA pourra disposer de capacités adaptées aux départements.
+
+Dans les RH :
+
+- Analyse des candidatures.
+- Extraction des CV.
+- Aide à la présélection.
+- Synthèse des entretiens.
+- Assistance à la rédaction des documents.
+- Analyse des indicateurs.
+
+Dans les futurs départements, les fonctionnalités IA seront adaptées aux besoins métiers.
+
+L'accès aux données devra respecter les permissions de l'utilisateur.
+
+Les clés API des fournisseurs d'IA devront être conservées exclusivement côté serveur.
+
+---
+
+# 9. ARCHITECTURE TECHNIQUE ET INTÉGRATIONS
+
+L'IA de développement devra mettre en place une véritable application fonctionnelle, avec une architecture cohérente et une intégration réelle des services nécessaires.
+
+## 9.1. Technologies principales
+
+**Frontend**
+
+- Next.js avec App Router.
+- React.
+- TypeScript.
+- Tailwind CSS.
+- Lucide React pour les icônes.
+
+**Backend**
+
+- Next.js Server Actions.
+- Next.js API Routes / Route Handlers.
+- Logique métier côté serveur.
+- Validation des données.
+- Gestion des erreurs.
+
+**Base de données**
+
+- Supabase PostgreSQL.
+
+**Authentification**
+
+- Supabase Auth.
+
+**Stockage**
+
+- Supabase Storage.
+
+**Hébergement**
+
+- Vercel.
+
+**Visualisation PDF**
+
+- PDF.js.
+
+**Intelligence artificielle**
+
+- Connexion sécurisée à un ou plusieurs fournisseurs de modèles IA.
+
+## 9.2. Intégration complète de Supabase
+
+Supabase devra être intégré dès la mise en place du projet et non ajouté uniquement à la fin.
+
+L'IA de développement devra :
+
+1. Configurer le client Supabase pour le navigateur et le serveur.
+2. Configurer correctement Supabase Auth.
+3. Mettre en place les tables PostgreSQL nécessaires.
+4. Définir les relations entre les tables.
+5. Créer les migrations SQL.
+6. Mettre en place les politiques Row Level Security (RLS).
+7. Configurer Supabase Storage et ses buckets.
+8. Définir les règles d'accès aux fichiers.
+9. Mettre en place les opérations CRUD réelles.
+10. Gérer les sessions et les utilisateurs.
+11. Prévoir les fonctions et traitements serveur nécessaires.
+12. Tester les connexions et les opérations avec la base de données.
+
+Toutes les fonctionnalités devront utiliser les données réellement enregistrées dans Supabase.
+
+Les données de démonstration ne devront pas remplacer les données réelles en production.
+
+## 9.3. Configuration des variables d'environnement
+
+Prévoir un fichier `.env.local` et un fichier `.env.example` documentant les variables nécessaires.
+
+Les variables sensibles devront être configurées dans l'environnement de déploiement Vercel.
+
+Ne jamais exposer une clé secrète ou une clé de service dans le navigateur, dans le dépôt Git ou dans le code public.
+
+Les clés Supabase et les identifiants des fournisseurs IA devront être utilisés conformément à leur niveau de confidentialité.
+
+## 9.4. Principales entités de données
+
+**Administration :**
+
+- profiles.
+- departments.
+- roles.
+- permissions.
+- user_roles.
+- user_permissions.
+- department_memberships.
+
+**Ressources humaines :**
+
+- members.
+- recruitment_campaigns.
+- applications.
+- application_documents.
+- recruitment_evaluations.
+- interviews.
+- recruitment_decisions.
+- onboarding_records.
+- onboarding_tasks.
+- contracts.
+- leave_requests.
+- evaluations.
+- training_programs.
+- training_sessions.
+- training_participants.
+
+**Services communs :**
+
+- notifications.
+- conversations.
+- messages.
+- shared_documents.
+- audit_logs.
+- ai_interactions.
+
+Les noms définitifs, relations, contraintes, index et migrations seront précisés pendant la conception technique.
+
+## 9.5. Stockage des fichiers
+
+Supabase Storage devra accueillir les fichiers nécessaires à la plateforme :
+
+- Logos et ressources institutionnelles.
+- CV.
+- Lettres de motivation.
+- Pièces jointes des candidatures.
+- Contrats.
+- Documents administratifs.
+- Documents partagés.
+- Modèles Word.
+- Documents PDF.
+
+Les fichiers privés devront être protégés par des politiques d'accès et, lorsque nécessaire, par des URL signées à durée limitée.
+
+Les fichiers ne devront pas être rendus publics simplement pour faciliter leur affichage.
+
+---
+
+# 10. VISUALISATION INTERNE DES DOCUMENTS PDF
+
+La plateforme devra intégrer un véritable système de visualisation des PDF directement à l'intérieur de l'application.
+
+**Technologie privilégiée : PDF.js.**
+
+L'objectif est de permettre aux utilisateurs de consulter les documents sans être obligés de les télécharger ou de quitter AYIH MANAGEMENT.
+
+## 10.1. Fonctionnalités du lecteur PDF
+
+- Ouverture des PDF dans une fenêtre ou un espace de visualisation interne.
+- Affichage des pages.
+- Navigation entre les pages.
+- Numéro de page courant.
+- Zoom avant et arrière.
+- Ajustement à la largeur.
+- Ajustement à la page.
+- Recherche de texte dans le document.
+- Mode plein écran.
+- Téléchargement lorsque l'utilisateur y est autorisé.
+- Impression lorsque l'utilisateur y est autorisé.
+- Fermeture du lecteur.
+
+## 10.2. Intégration dans les modules
+
+Le lecteur devra pouvoir être utilisé notamment dans :
+
+- Les dossiers de candidature.
+- Les CV.
+- Les lettres de motivation.
+- Les documents administratifs.
+- Les contrats.
+- Les rapports.
+- Les documents partagés.
+- Les pièces jointes.
+
+L'ouverture d'un PDF devra se faire dans l'application, sans redirection systématique vers un nouvel onglet du navigateur.
+
+## 10.3. Présentation
+
+Le lecteur devra être professionnel, épuré et cohérent avec le reste de l'interface.
+
+Il devra proposer une barre d'outils claire, des commandes facilement accessibles et une zone de lecture suffisamment grande.
+
+Il devra être responsive et fonctionner sur ordinateur, tablette et téléphone.
+
+La consultation d'un document devra respecter les permissions de l'utilisateur. Un utilisateur ne disposant pas de l'autorisation de téléchargement pourra consulter le document sans voir ou utiliser cette fonctionnalité.
+
+Prévoir également un état de chargement, une gestion des erreurs et un message adapté lorsqu'un document ne peut pas être affiché.
+
+---
+
+# 11. INTERFACE, IDENTITÉ VISUELLE ET RESPONSIVE DESIGN
+
+## 11.1. Identité visuelle
+
+L'interface devra être :
+
+- Institutionnelle.
+- Moderne.
+- Professionnelle.
+- Sobre.
+- Élégante.
+- Cohérente entre les départements.
+
+Les couleurs seront alignées sur l'identité visuelle AYIH.
+
+La typographie Century Gothic sera privilégiée avec des polices de remplacement adaptées.
+
+## 11.2. Icônes Lucide
+
+Utiliser Lucide React pour l'ensemble des icônes de l'application.
+
+Les icônes devront être choisies avec soin pour donner une apparence professionnelle et cohérente.
+
+Elles devront notamment être utilisées dans :
+
+- La navigation.
+- Les menus.
+- Les boutons d'action.
+- Les tableaux.
+- Les formulaires.
+- Les fenêtres contextuelles.
+- Les notifications.
+- Les actions sur les documents.
+- Les outils de visualisation PDF.
+
+Éviter les icônes fantaisistes, les emojis comme substituts aux icônes fonctionnelles et les mélanges de bibliothèques graphiques sans nécessité.
+
+Conserver une cohérence de taille, d'épaisseur de trait, d'alignement et de couleur.
+
+## 11.3. Composants d'interface
+
+Créer des composants réutilisables pour :
+
+- Boutons.
+- Champs de saisie.
+- Sélecteurs.
+- Tableaux.
+- Filtres.
+- Menus déroulants.
+- Fenêtres modales.
+- Panneaux latéraux.
+- Cartes.
+- Badges de statut.
+- Notifications.
+- Pagination.
+- Chargement.
+- Messages d'erreur et de confirmation.
+
+Les tableaux devront être lisibles et adaptés aux données volumineuses.
+
+Les formulaires devront présenter une organisation claire, des validations et des messages d'erreur compréhensibles.
+
+## 11.4. Responsive design obligatoire
+
+La plateforme devra être entièrement responsive.
+
+Elle devra fonctionner correctement sur :
+
+**Ordinateur :**
+- Barre latérale visible.
+- Zone de travail optimisée.
+- Tableaux complets.
+- Fenêtres et panneaux adaptés.
+
+**Tablette :**
+- Navigation adaptée à la largeur disponible.
+- Réorganisation des colonnes.
+- Formulaires et tableaux lisibles.
+- Panneaux contextuels adaptés.
+
+**Téléphone portable :**
+- Menu latéral accessible par un bouton.
+- Navigation compacte.
+- Contenu organisé verticalement.
+- Cartes et tableaux adaptés aux petits écrans.
+- Boutons suffisamment grands pour être utilisés au toucher.
+- Formulaires faciles à renseigner.
+- Lecteur PDF adapté à l'écran.
+- Aucune nécessité de faire défiler horizontalement toute la page.
+
+Les tableaux volumineux devront disposer d'une présentation adaptée aux petits écrans, par exemple sous forme de cartes ou de tableaux à défilement local lorsque cela est pertinent.
+
+La plateforme ne devra présenter aucun débordement horizontal général, chevauchement de composants ou élément inaccessible sur mobile.
+
+## 11.5. Qualité de l'expérience utilisateur
+
+Prévoir :
+
+- Navigation fluide.
+- Temps de chargement raisonnables.
+- États de chargement.
+- Messages de confirmation.
+- Messages d'erreur explicites.
+- Pages vides avec indications utiles.
+- Confirmation avant les suppressions sensibles.
+- Gestion des opérations en cours.
+- Retour visuel après chaque action.
+
+L'objectif est de produire une application réellement utilisable au quotidien, et non une simple maquette visuelle.
+
+---
+
+# 12. SÉCURITÉ
+
+La plateforme devra intégrer :
+
+- Stockage sécurisé des mots de passe.
+- Authentification Supabase.
+- Gestion des sessions.
+- Contrôle des accès côté serveur.
+- Politiques RLS.
+- Protection des documents.
+- Validation des données.
+- Journalisation.
+- Sauvegardes.
+- Gestion des erreurs.
+- Protection des secrets.
+- Politique de conservation des données.
+
+Aucune restriction d'accès ne devra dépendre uniquement de l'affichage ou du masquage d'un bouton dans l'interface.
+
+Les opérations sensibles devront être vérifiées côté serveur.
+
+Les utilisateurs ne devront accéder qu'aux données autorisées par leurs permissions.
+
+Les fichiers privés devront rester protégés, y compris lorsqu'ils sont consultés à travers le lecteur PDF.
+
+---
+
+# 13. PHASAGE DU DÉVELOPPEMENT
+
+**Phase 1 : Administration et socle technique**
+
+- Initialisation du projet Next.js.
+- Configuration Supabase.
+- Connexion à la base de données.
+- Authentification.
+- Gestion des utilisateurs.
+- Départements.
+- Rôles.
+- Permissions.
+- Interface générale.
+- Sécurité.
+
+**Phase 2 : Espace RH**
+
+- Membres.
+- Recrutement.
+- Intégration.
+- Contrats.
+- Congés et absences.
+- Évaluations.
+- Formation.
+- Rapports.
+
+**Phase 3 : Documents et intelligence artificielle**
+
+- Stockage des documents.
+- Visualisation PDF avec PDF.js.
+- Génération Word et PDF.
+- Assistant central.
+- Analyse des candidatures.
+- Extraction des documents.
+- Synthèses.
+- Assistance rédactionnelle.
+
+**Phase 4 : Services communs**
+
+- Messagerie.
+- Notifications.
+- Partage de documents.
+- Recherche globale.
+
+**Phase 5 : Nouveaux départements**
+
+- Comptabilité.
+- Programmes.
+- Partenariats.
+- Communication.
+- Autres espaces.
+
+**Phase 6 : Tests et déploiement**
+
+- Tests fonctionnels.
+- Tests de permissions.
+- Tests de sécurité.
+- Tests d'intégration Supabase.
+- Tests de visualisation PDF.
+- Tests responsive.
+- Tests de performance.
+- Déploiement Vercel.
+- Documentation.
+
+---
+
+# 14. CONDITIONS DE VALIDATION
+
+La plateforme sera considérée comme opérationnelle lorsque :
+
+1. L'administrateur principal pourra gérer les utilisateurs et départements.
+2. Les permissions d'accès aux modules seront indépendantes des autorisations d'opérations.
+3. Les utilisateurs seront redirigés vers le tableau de bord de leur département.
+4. Les éléments de navigation seront correctement positionnés.
+5. Les huit modules RH seront fonctionnels.
+6. Les campagnes pourront être créées et publiées.
+7. Les appels à candidatures pourront être générés en Word et PDF sur papier à en-tête.
+8. Les candidatures pourront être reçues et importées depuis Excel et CSV.
+9. La présélection et les entretiens pourront être gérés.
+10. Les candidats retenus pourront être transférés vers l'intégration.
+11. La création des membres respectera le parcours défini.
+12. Les modules partageront les informations nécessaires.
+13. Les données seront réellement enregistrées dans Supabase.
+14. L'authentification et les sessions fonctionneront.
+15. Les notifications et la messagerie fonctionneront.
+16. L'IA respectera les permissions.
+17. Les opérations seront traçables.
+18. Les rapports seront exportables.
+19. Les PDF pourront être visualisés directement dans l'application avec PDF.js.
+20. Les icônes Lucide seront utilisées de manière cohérente.
+21. L'application sera responsive sur téléphone, tablette et ordinateur.
+22. Les fonctionnalités seront testées et sécurisées.
+
+---
+
+# 15. INSTRUCTIONS IMPÉRATIVES À L'IA DE DÉVELOPPEMENT
+
+Le présent cahier des charges constitue la référence fonctionnelle et technique du projet.
+
+L'IA chargée du développement devra respecter les instructions suivantes :
+
+### 15.1. Développement réel
+
+- Développer une véritable application SaaS fonctionnelle.
+- Ne pas produire uniquement des interfaces de démonstration.
+- Ne pas créer de fonctionnalités fictives.
+- Connecter les formulaires aux opérations réelles.
+- Assurer la persistance des données.
+- Éviter les doublons.
+- Respecter les flux entre les modules.
+- Respecter les autorisations.
+- Utiliser une architecture modulaire.
+
+### 15.2. Intégration technique
+
+- Configurer Supabase dès le début du développement.
+- Créer les tables, relations et migrations nécessaires.
+- Mettre en place les politiques RLS.
+- Intégrer Supabase Auth et Supabase Storage.
+- Configurer les variables d'environnement.
+- Prévoir les dépendances et bibliothèques nécessaires.
+- Intégrer Lucide React pour les icônes.
+- Intégrer PDF.js pour la consultation interne des documents PDF.
+- Préparer le déploiement sur Vercel.
+
+### 15.3. Organisation du code
+
+- Utiliser Next.js et non Vite.
+- Prévoir une architecture claire et maintenable.
+- Séparer les composants, les pages, les services, les fonctions métier et les accès aux données.
+- Éviter les fichiers inutilement volumineux.
+- Centraliser les composants réutilisables.
+- Documenter les configurations importantes.
+- Ne pas disperser les règles de permissions dans les composants visuels.
+
+### 15.4. Fonctionnement
+
+- Toutes les opérations importantes devront être réellement fonctionnelles.
+- Les données devront être persistantes.
+- Les relations entre modules devront être opérationnelles.
+- Les erreurs devront être correctement gérées.
+- Les permissions devront être vérifiées côté serveur.
+- Les fonctionnalités devront être testées avant d'être considérées comme terminées.
+
+### 15.5. Responsive et qualité visuelle
+
+- Concevoir l'application pour ordinateur, tablette et téléphone dès le départ.
+- Ne pas attendre la fin du développement pour adapter les interfaces mobiles.
+- Maintenir une identité visuelle cohérente.
+- Utiliser des icônes Lucide professionnelles.
+- Soigner les tableaux, formulaires, fenêtres, menus et visualiseurs de documents.
+- Éviter les interfaces surchargées.
+- Garantir une navigation simple et fluide.
+
+### 15.6. Déploiement et livraison
+
+Le projet devra être exécutable localement avec :
+
+`npm install`
+
+puis :
+
+`npm run dev`
+
+Prévoir également :
+
+- Les scripts de migration Supabase.
+- Le fichier `.env.example`.
+- Les instructions de configuration.
+- Les instructions de déploiement Vercel.
+- Les éventuelles commandes de génération ou de préparation.
+- Une documentation des fonctionnalités développées.
+- Une liste claire des éventuelles fonctionnalités restant à terminer.
+
+Ne jamais déclarer une fonctionnalité terminée si elle n'a pas été implémentée et testée.
+
+---
+
+# RÉSULTAT FINAL ATTENDU
+
+AYIH MANAGEMENT devra constituer une plateforme SaaS institutionnelle centralisée, intelligente, sécurisée, moderne, responsive et évolutive.
+
+Elle devra permettre de gérer les collaborateurs, les recrutements, les opérations administratives, les documents et les activités des différents départements de The African Youth Impact Hub.
+
+L'application devra reposer sur une intégration réelle de Next.js, Supabase, Vercel, Lucide React et PDF.js, avec une architecture propre, une base de données opérationnelle, une gestion rigoureuse des accès et une expérience utilisateur professionnelle sur tous les types d'appareils.
+
+**Le cahier des charges doit être considéré comme une spécification de réalisation : l'objectif est de construire et livrer le système fonctionnel complet, et non simplement de présenter une maquette ou une démonstration.**
